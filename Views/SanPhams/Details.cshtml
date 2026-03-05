@@ -1,0 +1,316 @@
+﻿@model WebBanDoNgotV3.Models.SanPham
+
+@{
+    ViewData["Title"] = Model.TenSp;
+
+    // Tính giá khuyến mãi
+    double giaGoc = (double)(Model.GiaBan ?? 0);
+    double giamGia = (double)(Model.IdKmNavigation?.GiaTri ?? 0);
+    double giaBan = giaGoc;
+
+    if (Model.IdKmNavigation != null && giamGia > 0)
+    {
+        if (Model.IdKmNavigation.LoaiKm == true)
+        {
+            giaBan = giaGoc - giamGia;
+            if (giaBan < 0) giaBan = 0;
+        }
+        else
+        {
+            giaBan = giaGoc * (100 - giamGia) / 100;
+        }
+    }
+
+    // Tính điểm đánh giá trung bình
+    double rating = 0;
+    int reviewCount = 0;
+    if (Model.DanhGia != null && Model.DanhGia.Any())
+    {
+        reviewCount = Model.DanhGia.Count;
+        rating = (double)Model.DanhGia.Average(d => d.SoSao);
+    }
+}
+
+<div class="bg-light py-3 mb-5">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small text-uppercase">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-controller="SanPhams" asp-action="Index" class="text-decoration-none text-muted">Thực đơn</a></li>
+                <li class="breadcrumb-item active text-dark fw-bold" aria-current="page">@Model.TenSp</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-5">
+        <div class="col-lg-6">
+            <div class="product-image-slider border rounded overflow-hidden" style="background: #f8f8f8;">
+                <img src="@(Model.AnhSp ?? "/images/no-image.png")" class="img-fluid w-100" alt="@Model.TenSp" id="mainImage"
+                     style="max-height: 500px; object-fit: contain; transition: opacity 0.3s ease;"
+                     onerror="this.src='/images/no-image.png'">
+            </div>
+
+            @{
+                var allImages = new List<string>();
+                if (!string.IsNullOrEmpty(Model.AnhSp)) allImages.Add(Model.AnhSp);
+                if (Model.ThuVienAnhs != null)
+                {
+                    foreach (var anh in Model.ThuVienAnhs.Where(a => !string.IsNullOrEmpty(a.UrlAnh)))
+                    {
+                        if (!allImages.Contains(anh.UrlAnh!)) allImages.Add(anh.UrlAnh!);
+                    }
+                }
+            }
+
+            @if (allImages.Count > 1)
+            {
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                    @for (int i = 0; i < allImages.Count; i++)
+                    {
+                        <div class="album-thumb @(i == 0 ? "active" : "")" onclick="changeMainImage(this, '@allImages[i]')"
+                             style="width: 70px; height: 70px; cursor: pointer; border: 2px solid @(i == 0 ? "#c5a059" : "#dee2e6"); border-radius: 8px; overflow: hidden; transition: all 0.3s ease;">
+                            <img src="@allImages[i]" class="w-100 h-100" style="object-fit: cover;" alt="Ảnh @(i + 1)"
+                                 onerror="this.parentElement.style.display='none'">
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-6">
+            <div class="ps-lg-4">
+                <h6 class="text-uppercase text-muted letter-spacing-2 mb-2">@Model.IdLoaiSpNavigation?.TenLoai</h6>
+                <h1 class="display-5 fw-bold mb-3" style="font-family: 'Playfair Display', serif;">@Model.TenSp</h1>
+
+                <div class="d-flex align-items-center mb-4">
+                    <div class="text-warning me-2">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= Math.Round(rating))
+                            {
+                                <i class="fa-solid fa-star"></i>
+                            }
+                            else
+                            {
+
+                                <i class="fa-regular fa-star"></i>
+                            }
+                        }
+                    </div>
+                    <span class="text-muted small">(@reviewCount đánh giá)</span>
+                </div>
+
+                <div class="mb-4">
+                    @if (giamGia > 0)
+                    {
+                        <span class="fs-2 fw-bold text-danger me-3">@giaBan.ToString("#,##0") đ</span>
+                        <span class="fs-5 text-muted text-decoration-line-through">@giaGoc.ToString("#,##0") đ</span>
+                        <span class="badge bg-danger ms-2 rounded-0">
+                            @(Model.IdKmNavigation?.LoaiKm == true ? $"-{giamGia.ToString("#,##0")}đ" : $"-{giamGia}%")
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="fs-2 fw-bold text-gold" style="color: #c5a059;">@giaGoc.ToString("#,##0") đ</span>
+                    }
+                </div>
+
+                <p class="text-muted mb-4 line-clamp-3">
+                    @(Model.MoTa ?? "Đang cập nhật mô tả cho chiếc bánh tuyệt vời này...")
+                </p>
+
+                <div class="d-flex gap-3 mb-4">
+                    <div class="input-group" style="width: 130px;">
+                        <button class="btn btn-outline-secondary rounded-0" type="button" onclick="changeQty(-1)">-</button>
+                        <input type="text" id="qtyInput" class="form-control text-center border-secondary shadow-none" value="1" readonly>
+                        <button class="btn btn-outline-secondary rounded-0" type="button" onclick="changeQty(1)">+</button>
+                    </div>
+
+                    <button onclick="addToCartDetail(@Model.IdSp)" class="btn btn-gold flex-grow-1 rounded-0 fw-bold text-uppercase text-white shadow-sm" style="background-color: #c5a059; border:none; transition: opacity 0.3s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                        <i class="fa-solid fa-cart-plus me-2"></i> Thêm vào giỏ
+                    </button>
+                </div>
+
+                <ul class="list-unstyled small text-muted border-top pt-3">
+                    <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Nguyên liệu tự nhiên 100%</li>
+                    <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Làm mới mỗi ngày</li>
+                    <li class="mb-2"><i class="fa-solid fa-truck-fast text-success me-2"></i> Giao hàng hỏa tốc 2h</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5 pt-5">
+        <ul class="nav nav-tabs border-bottom border-secondary" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active text-uppercase fw-bold text-dark rounded-0 px-4 py-3" id="desc-tab" data-bs-toggle="tab" data-bs-target="#desc-pane" type="button">Mô tả chi tiết</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-uppercase fw-bold text-dark rounded-0 px-4 py-3" id="review-tab" data-bs-toggle="tab" data-bs-target="#review-pane" type="button">Đánh giá (@reviewCount)</button>
+            </li>
+        </ul>
+
+        <div class="tab-content py-4" id="myTabContent">
+            <div class="tab-pane fade show active" id="desc-pane">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10 text-muted" style="line-height: 1.8;">
+                        @Html.Raw(Model.MoTa?.Replace("\n", "<br>") ?? "Thông tin chi tiết đang cập nhật.")
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="review-pane">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+
+                        <div class="alert alert-light border border-warning rounded-0 p-4 mb-5 text-center">
+                            <i class="fa-solid fa-star text-warning fs-1 mb-3 d-block"></i>
+                            <h6 class="fw-bold text-dark" style="font-family: 'Playfair Display', serif;">Bạn đã thưởng thức sản phẩm này?</h6>
+                            <p class="text-muted small mb-3">Vui lòng mua hàng và đánh giá tại trang Quản lý đơn hàng sau khi nhận bánh thành công nhé!</p>
+                            @if (User.Identity.IsAuthenticated)
+                            {
+                                <a asp-controller="Account" asp-action="OrderHistory" class="btn btn-outline-dark rounded-0 px-4 btn-sm">Xem đơn hàng của tôi</a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Account" asp-action="Login" class="btn btn-gold text-white rounded-0 px-4 btn-sm" style="background-color: #c5a059;">Đăng nhập để mua hàng</a>
+                            }
+                        </div>
+
+                        @if (Model.DanhGia != null && Model.DanhGia.Any())
+                        {
+                            @foreach (var dg in Model.DanhGia)
+                            {
+                                <div class="d-flex mb-4 border-bottom pb-4">
+                                    <img src="@(dg.IdUserNavigation?.Avatar ?? "/images/avatars/default-user.png")"
+                                         class="rounded-circle me-3 border" style="width: 50px; height: 50px; object-fit: cover;"
+                                         onerror="this.src='/images/avatars/default-user.png'">
+
+                                    <div>
+                                        <h6 class="fw-bold mb-1">@dg.IdUserNavigation?.HoTen ?? "Người dùng ẩn danh"</h6>
+                                        <div class="text-warning small mb-2">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= dg.SoSao)
+                                                {
+                                                    <i class="fa-solid fa-star"></i>
+                                                }
+                                                else
+                                                {
+
+                                                    <i class="fa-regular fa-star"></i>
+                                                }
+                                            }
+                                        </div>
+                                        <p class="text-muted mb-1">@dg.BinhLuan</p>
+                                        <small class="text-secondary" style="font-size: 0.75rem;">@dg.NgayDanhGia?.ToString("dd/MM/yyyy HH:mm")</small>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center py-4">
+                                <i class="fa-regular fa-comment-dots fs-1 text-muted mb-3 opacity-25"></i>
+                                <p class="text-muted">Chưa có đánh giá nào cho sản phẩm này.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (ViewBag.RelatedProducts != null)
+    {
+        <div class="mt-5 pt-4 border-top">
+            <h3 class="fw-bold mb-4 text-center" style="font-family: 'Playfair Display';">Có thể bạn sẽ thích</h3>
+            <div class="row g-4">
+                @foreach (var item in ViewBag.RelatedProducts as List<WebBanDoNgotV3.Models.SanPham>)
+                {
+                    <div class="col-md-3 col-6">
+                        <div class="product-card">
+                            <div class="product-img-wrap border position-relative">
+                                <a asp-action="Details" asp-route-id="@item.IdSp">
+                                    <img src="@(item.AnhSp ?? "/images/no-image.png")" class="product-img w-100" alt="@item.TenSp" onerror="this.src='/images/no-image.png'">
+                                </a>
+                                @if (item.IdKmNavigation?.GiaTri > 0)
+                                {
+                                    <span class="position-absolute top-0 start-0 bg-dark text-white px-2 py-1 small fw-bold m-2">
+                                        @(item.IdKmNavigation.LoaiKm == true ? $"-{item.IdKmNavigation.GiaTri?.ToString("#,##0")}đ" : $"-{item.IdKmNavigation.GiaTri}%")
+                                    </span>
+                                }
+                            </div>
+                            <div class="text-center mt-3">
+                                <h6 class="mb-1 text-truncate"><a asp-action="Details" asp-route-id="@item.IdSp" class="text-dark text-decoration-none fw-bold">@item.TenSp</a></h6>
+                                <div class="text-gold fw-bold" style="color: #c5a059;">@string.Format("{0:#,##0} đ", item.GiaBan)</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Hàm tăng giảm số lượng
+        function changeQty(delta) {
+            var input = document.getElementById('qtyInput');
+            var currentVal = parseInt(input.value);
+            var newVal = currentVal + delta;
+            if (newVal >= 1) {
+                input.value = newVal;
+            }
+        }
+
+        // Hàm thêm vào giỏ
+        function addToCartDetail(id) {
+            var qty = parseInt(document.getElementById('qtyInput').value);
+
+            $.ajax({
+                url: '/GioHang/AddToCart',
+                type: 'POST',
+                data: { idSp: id, soLuong: qty },
+                success: function (res) {
+                    if (res.success) {
+                        $('#lblCartCount').text(res.count); // Cập nhật icon giỏ
+                        const Toast = Swal.mixin({
+                            toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true
+                        });
+                        Toast.fire({ icon: 'success', title: 'Đã thêm ' + qty + ' sản phẩm vào giỏ!', color: '#c5a059' });
+                    } else {
+                        if(res.message.includes("đăng nhập")) {
+                             window.location.href = "/Account/Login?returnUrl=" + window.location.pathname;
+                        } else {
+                            Swal.fire('Lỗi', res.message, 'error');
+                        }
+                    }
+                },
+                error: function () { Swal.fire('Lỗi', 'Lỗi kết nối server', 'error'); }
+            });
+        }
+
+        // Hàm đổi ảnh chính khi click thumbnail album
+        function changeMainImage(el, url) {
+            var mainImg = document.getElementById('mainImage');
+            mainImg.style.opacity = '0.5';
+            setTimeout(function() {
+                mainImg.src = url;
+                mainImg.style.opacity = '1';
+            }, 150);
+
+            // Highlight thumbnail đang chọn
+            document.querySelectorAll('.album-thumb').forEach(function(t) {
+                t.style.borderColor = '#dee2e6';
+                t.classList.remove('active');
+            });
+            el.style.borderColor = '#c5a059';
+            el.classList.add('active');
+        }
+    </script>
+}

@@ -1,0 +1,80 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.NguoiDung>
+
+@{
+    ViewData["Title"] = "Quản lý Người Dùng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-primary">Danh sách Tài Khoản</h5>
+        <span class="badge bg-secondary">Tổng: @Model.Count() user</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ Tên</th>
+                        <th>Tài khoản</th>
+                        <th>Liên hệ</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.IdUser</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="@(item.Avatar ?? "https://via.placeholder.com/40")" class="rounded-circle me-2" width="40" height="40" style="object-fit:cover" />
+                                    <span class="fw-bold">@item.HoTen</span>
+                                </div>
+                            </td>
+                            <td class="text-primary">@item.UserName</td>
+                            <td>
+                                <div class="small"><i class="fas fa-envelope"></i> @item.Email</div>
+                                <div class="small text-muted"><i class="fas fa-phone"></i> @item.Sdt</div>
+                            </td>
+                            <td>
+                                @if (item.IdPq == 1)
+                                {
+                                    <span class="badge bg-danger">Admin</span>
+                                }
+                                else if (item.IdPq == 2)
+                                {
+
+                                    <span class="badge bg-info text-dark">Khách hàng</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge bg-warning text-dark">Nhân viên</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.TinhTrang == true)
+                                {
+                                    <span class="badge bg-success"><i class="fas fa-check-circle"></i> Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary"><i class="fas fa-lock"></i> Đã khóa</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@item.IdUser" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-user-cog"></i> Quản lý
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

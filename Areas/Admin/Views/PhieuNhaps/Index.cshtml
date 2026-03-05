@@ -1,0 +1,51 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.PhieuNhap>
+
+@{
+    ViewData["Title"] = "Lịch sử nhập hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Dashboard - Tổng quan</h1>
+    <div>
+        <a href="#" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+            <i class="fas fa-download fa-sm text-white-50"></i> Xuất báo cáo
+        </a>
+    </div>
+</div>
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Lịch sử Nhập Kho</h6>
+        <a asp-action="Create" class="btn btn-success btn-sm"><i class="fas fa-plus"></i> Nhập hàng mới</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Nhà cung cấp</th>
+                        <th>Ngày nhập</th>
+                        <th>Người nhập</th>
+                        <th>Tổng tiền</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>#@item.IdPn</td>
+                            <td>@item.IdNccNavigation?.TenNcc</td>
+                            <td>@item.NgayNhap?.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@item.IdUserNavigation?.HoTen</td>
+                            <td class="text-danger fw-bold">@item.TongTien?.ToString("#,##0") đ</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.IdPn" class="btn btn-info btn-sm">Xem chi tiết</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

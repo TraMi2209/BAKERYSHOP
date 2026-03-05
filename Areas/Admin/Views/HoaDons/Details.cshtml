@@ -1,0 +1,110 @@
+﻿@model WebBanDoNgotV3.Models.HoaDon
+@{
+    ViewData["Title"] = "Chi tiết Đơn hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Chi tiết Đơn hàng <span class="text-danger">#MDH-@Model.IdHd</span></h2>
+    <a asp-action="Index" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Quay lại</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white fw-bold py-3"><i class="fa-solid fa-truck-fast text-primary me-2"></i>Cập nhật Trạng thái</div>
+            <div class="card-body bg-light">
+                <form asp-action="UpdateStatus" method="post">
+                    <input type="hidden" name="IdHd" value="@Model.IdHd" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Trạng thái vận chuyển:</label>
+                        <select name="TinhTrang" class="form-select">
+                            <option value="Chờ xác nhận" selected="@(Model.TinhTrang == "Chờ xác nhận")">Chờ xác nhận</option>
+                            <option value="Đã xác nhận" selected="@(Model.TinhTrang == "Đã xác nhận")">Đã xác nhận</option>
+                            <option value="Đang giao hàng" selected="@(Model.TinhTrang == "Đang giao hàng")">Đang giao hàng</option>
+                            <option value="Đã giao thành công" selected="@(Model.TinhTrang == "Đã giao thành công")">Đã giao thành công</option>
+                            <option value="Đã hủy" selected="@(Model.TinhTrang == "Đã hủy")">Đã hủy</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Thanh toán:</label>
+                        <select name="DaThanhToan" class="form-select">
+                            <option value="false" selected="@(Model.DaThanhToan == false)">Chưa thanh toán</option>
+                            <option value="true" selected="@(Model.DaThanhToan == true)">Đã thanh toán</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-floppy-disk"></i> Lưu Trạng Thái</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold py-3"><i class="fa-solid fa-user text-success me-2"></i>Thông tin Giao hàng</div>
+            <div class="card-body">
+                <p><strong>Người nhận:</strong> @Model.HoTenNguoiNhan</p>
+                <p><strong>Số ĐT:</strong> @Model.SdtnguoiNhan</p>
+                <p><strong>Địa chỉ:</strong> @Model.DiaChiNhan</p>
+                <p><strong>Ngày đặt:</strong> @Model.NgayLapHd?.ToString("dd/MM/yyyy HH:mm")</p>
+                <p><strong>Phương thức TT:</strong> @Model.PhuongThucTt</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold py-3">Danh sách sản phẩm</div>
+            <div class="card-body p-0">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Sản phẩm</th>
+                            <th>Đơn giá</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-end pe-4">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cthd in Model.ChiTietHds)
+                        {
+                            var thanhTien = cthd.GiaBan * cthd.SoLuong;
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <img src="@cthd.IdSpNavigation?.AnhSp" width="50" height="50" class="rounded me-3 object-fit-cover" onerror="this.src='/images/no-image.png'" />
+                                        <div>
+                                            <div class="fw-bold">@cthd.IdSpNavigation?.TenSp</div>
+                                            @if (!string.IsNullOrEmpty(cthd.GhiChu))
+                                            {
+                                                <small class="text-danger fst-italic">Ghi chú: @cthd.GhiChu</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@cthd.GiaBan?.ToString("#,##0") đ</td>
+                                <td class="text-center">@cthd.SoLuong</td>
+                                <td class="text-end pe-4 fw-bold text-danger">@thanhTien?.ToString("#,##0") đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="bg-light">
+                        <tr>
+                            <td colspan="3" class="text-end fw-bold">Tổng cộng:</td>
+                            <td class="text-end pe-4 fw-bold fs-5 text-danger">@Model.TongTien?.ToString("#,##0") đ</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

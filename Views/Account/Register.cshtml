@@ -1,0 +1,156 @@
+﻿@model WebBanDoNgotV3.Models.NguoiDung
+
+@{
+    ViewData["Title"] = "Đăng ký thành viên";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng Ký - Bakery Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #fdfbf8;
+            font-family: 'Mulish', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .register-card {
+            background: white;
+            padding: 40px;
+            width: 100%;
+            max-width: 800px; /* Form rộng hơn */
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            border-top: 5px solid #c5a059;
+            border-radius: 8px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 4px;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: #c5a059;
+                box-shadow: 0 0 0 0.2rem rgba(197, 160, 89, 0.25);
+            }
+
+        .btn-gold {
+            background: #c5a059;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+            .btn-gold:hover {
+                background: #b08d4b;
+                color: white;
+            }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold" style="font-family: 'Playfair Display'; color: #2c2c2c;">Đăng Ký Thành Viên</h2>
+            <p class="text-muted small">Điền đầy đủ thông tin để nhận ưu đãi từ Bakery Shop</p>
+        </div>
+
+        <form asp-action="Register" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="mb-3 text-gold fw-bold text-uppercase small" style="color:#c5a059">Thông tin đăng nhập</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Tên đăng nhập (*)</label>
+                        <input asp-for="UserName" class="form-control" placeholder="Ví dụ: anphan2026" required />
+                        <span asp-validation-for="UserName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Email (*)</label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="name@email.com" required />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-bold">Mật khẩu (*)</label>
+                            <input asp-for="Password" type="password" class="form-control" required />
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-bold">Nhập lại (*)</label>
+                            <input type="password" name="ConfirmPassword" class="form-control" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Ảnh đại diện</label>
+                        <input type="file" name="AvatarFile" class="form-control" accept="image/*" />
+                    </div>
+                </div>
+
+                <div class="col-md-6 border-start ps-md-4">
+                    <h5 class="mb-3 text-gold fw-bold text-uppercase small" style="color:#c5a059">Thông tin cá nhân</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Họ và tên (*)</label>
+                        <input asp-for="HoTen" class="form-control" placeholder="Nhập họ tên đầy đủ" required />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-bold">Ngày sinh</label>
+                            <input asp-for="NgaySinh" type="date" class="form-control" />
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-bold">Giới tính</label>
+                            <select asp-for="GioiTinh" class="form-select">
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Số điện thoại</label>
+                        <input asp-for="Sdt" class="form-control" placeholder="09xxxxxxx" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Địa chỉ</label>
+                        <textarea asp-for="DiaChi" class="form-control" rows="2" placeholder="Số nhà, tên đường..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <button type="submit" class="btn btn-gold text-uppercase letter-spacing-1">Hoàn tất đăng ký</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <span class="text-muted small">Đã có tài khoản?</span>
+            <a asp-action="Login" class="text-decoration-none fw-bold ms-1" style="color: #c5a059;">Đăng nhập ngay</a>
+        </div>
+        <div class="text-center mt-2">
+            <a asp-controller="Home" asp-action="Index" class="text-muted small text-decoration-none">Về trang chủ</a>
+        </div>
+    </div>
+</body>
+</html>

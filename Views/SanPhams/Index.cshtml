@@ -1,0 +1,250 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.SanPham>
+
+@{
+    ViewData["Title"] = "Thực đơn bánh ngọt";
+}
+
+<div class="container-fluid bg-light py-5 mb-5 position-relative overflow-hidden"
+     style="background: url('https://images.unsplash.com/photo-1555507036-ab1f40388085?q=80&w=2526&auto=format&fit=crop') no-repeat center center/cover;">
+    <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark opacity-50"></div>
+    <div class="container position-relative text-center text-white py-4">
+        <h1 class="display-4 fw-bold" style="font-family: 'Playfair Display', serif;">Thực Đơn Thượng Hạng</h1>
+        <p class="lead fw-light letter-spacing-2 text-uppercase mb-0" style="letter-spacing: 2px;">Trải nghiệm vị ngọt tinh tế</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row">
+        <div class="col-lg-3 mb-5">
+            <div class="pe-lg-4 sticky-top" style="top: 100px; z-index: 10;">
+                
+                <form asp-action="Index" method="get" class="mb-5" id="filterForm">
+                    <input type="hidden" name="idLoai" value="@ViewBag.IdLoai" />
+                    <input type="hidden" name="idTh" value="@ViewBag.IdTh" />
+
+                    <div class="input-group mb-4">
+                        <input type="text" name="searchString" class="form-control rounded-0 border-dark" placeholder="Tìm kiếm bánh..." value="@ViewBag.SearchString">
+                        <button class="btn btn-dark rounded-0" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+
+                    <h5 class="fw-bold text-uppercase border-bottom border-2 border-dark pb-2 mb-3" style="font-family: 'Playfair Display', serif;">Mức Giá</h5>
+                    <select name="priceRange" class="form-select rounded-0 border-dark mb-4 shadow-none" onchange="this.form.submit()">
+                        <option value="" selected="@(ViewBag.PriceRange == "")">Mọi mức giá</option>
+                        <option value="duoi100" selected="@(ViewBag.PriceRange == "duoi100")">Dưới 100.000 đ</option>
+                        <option value="100-300" selected="@(ViewBag.PriceRange == "100-300")">100.000 đ - 300.000 đ</option>
+                        <option value="tren300" selected="@(ViewBag.PriceRange == "tren300")">Trên 300.000 đ</option>
+                    </select>
+
+                    <h5 class="fw-bold text-uppercase border-bottom border-2 border-dark pb-2 mb-3" style="font-family: 'Playfair Display', serif;">Sắp Xếp</h5>
+                    <select name="sortOrder" class="form-select rounded-0 border-dark mb-4 shadow-none" onchange="this.form.submit()">
+                        <option value="" selected="@(ViewBag.SortOrder == "")">Mới nhất</option>
+                        <option value="gia_tang" selected="@(ViewBag.SortOrder == "gia_tang")">Giá: Thấp đến Cao</option>
+                        <option value="gia_giam" selected="@(ViewBag.SortOrder == "gia_giam")">Giá: Cao đến Thấp</option>
+                    </select>
+                </form>
+
+                <h5 class="fw-bold text-uppercase border-bottom border-2 border-dark pb-2 mb-4" style="font-family: 'Playfair Display', serif;">Danh Mục</h5>
+                <ul class="list-unstyled category-list">
+                    <li class="mb-2">
+                        <a asp-action="Index" 
+                           asp-route-searchString="@ViewBag.SearchString" asp-route-priceRange="@ViewBag.PriceRange" asp-route-sortOrder="@ViewBag.SortOrder"
+                           class="d-flex justify-content-between align-items-center py-2 text-decoration-none @(ViewBag.IdLoai == null && ViewBag.IdTh == null ? "active-cate" : "")">
+                            <span>Tất cả bánh</span>
+                            <i class="fa-solid fa-angle-right small text-muted"></i>
+                        </a>
+                    </li>
+                    @if (ViewBag.Categories != null)
+                    {
+                        foreach (var loai in ViewBag.Categories as List<WebBanDoNgotV3.Models.LoaiSp>)
+                        {
+                            var isActive = ViewBag.IdLoai == loai.IdLoaiSp;
+                            <li class="mb-2">
+                                <a asp-action="Index" asp-route-idLoai="@loai.IdLoaiSp"
+                                   asp-route-searchString="@ViewBag.SearchString" asp-route-priceRange="@ViewBag.PriceRange" asp-route-sortOrder="@ViewBag.SortOrder"
+                                   class="d-flex justify-content-between align-items-center py-2 text-decoration-none @(isActive ? "active-cate" : "")">
+                                    <span>@loai.TenLoai</span>
+                                    <i class="fa-solid fa-angle-right small text-muted"></i>
+                                </a>
+                            </li>
+                        }
+                    }
+                </ul>
+
+                <div class="mt-5 position-relative overflow-hidden shadow-sm d-none d-lg-block">
+                    <img src="https://images.unsplash.com/photo-1606983340126-99ab4feaa64a?q=80&w=1000&auto=format&fit=crop" class="w-100" style="filter: brightness(0.8);" alt="Promo">
+                    <div class="position-absolute top-50 start-50 translate-middle text-center w-100 p-3">
+                        <h4 class="text-white font-serif mb-0" style="font-family: 'Playfair Display', serif;">Đặt Bánh<br>Sinh Nhật</h4>
+                        <a href="#contact" class="btn btn-sm btn-outline-light rounded-0 mt-3 fw-bold">LIÊN HỆ NGAY</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                <h3 class="mb-0 fw-bold text-dark" style="font-family: 'Playfair Display', serif;">@ViewBag.CurrentCategory</h3>
+                <span class="text-muted small">Trang @(ViewBag.CurrentPage)/@(ViewBag.TotalPages == 0 ? 1 : ViewBag.TotalPages)</span>
+            </div>
+
+            <div class="row g-4">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        // Logic tính giá cũ & mới tương thích Khuyến Mãi (VNĐ hoặc %)
+                        var giaGoc = item.GiaBan ?? 0;
+                        var km = item.IdKmNavigation;
+                        decimal giaBan = giaGoc;
+
+                        if (km != null && km.GiaTri > 0)
+                        {
+                            if (km.LoaiKm == true) { giaBan = giaGoc - (decimal)km.GiaTri; if (giaBan < 0) giaBan = 0; }
+                            else { giaBan = giaGoc * (100 - (decimal)km.GiaTri) / 100; }
+                        }
+
+                        <div class="col-md-4 col-6">
+                            <div class="product-card h-100 position-relative">
+                                <div class="product-img-wrap border">
+                                    <img src="@(item.AnhSp ?? "/images/no-image.png")" class="product-img" alt="@item.TenSp"
+                                         onerror="this.src='https://via.placeholder.com/300'" />
+
+                                    @if (km != null && km.GiaTri > 0)
+                                    {
+                                        <div class="position-absolute top-0 start-0 bg-dark text-white px-2 py-1 small fw-bold z-2">
+                                            @(km.LoaiKm == true ? $"-{km.GiaTri?.ToString("#,##0")}đ" : $"-{km.GiaTri}%")
+                                        </div>
+                                    }
+
+                                    <div class="product-overlay flex-column">
+                                        <a asp-action="Details" asp-route-id="@item.IdSp" class="btn btn-light rounded-0 px-4 mb-2 fw-bold text-uppercase shadow-sm" style="font-size: 0.8rem;">
+                                            Xem chi tiết
+                                        </a>
+                                        <button onclick="addToCart(@item.IdSp)" class="btn btn-gold rounded-0 px-4 fw-bold text-uppercase shadow-sm" style="font-size: 0.8rem;">
+                                            Thêm vào giỏ
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="product-info text-start pt-3">
+                                    <div class="text-muted small text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
+                                        @item.IdLoaiSpNavigation?.TenLoai
+                                    </div>
+                                    <h5 class="product-title my-1 text-truncate" title="@item.TenSp">
+                                        <a asp-action="Details" asp-route-id="@item.IdSp" class="text-dark fw-bold text-decoration-none">@item.TenSp</a>
+                                    </h5>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (km != null && km.GiaTri > 0)
+                                        {
+                                            <span class="product-price text-danger fw-bold fs-5">@giaBan.ToString("#,##0") đ</span>
+                                            <span class="text-muted text-decoration-line-through small">@giaGoc.ToString("#,##0") đ</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="product-price text-dark fw-bold fs-5">@giaBan.ToString("#,##0") đ</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 py-5 text-center">
+                        <i class="fa-solid fa-cookie-bite fs-1 text-muted mb-3 opacity-25"></i>
+                        <h5 class="text-muted fw-light">Rất tiếc, chưa tìm thấy bánh phù hợp.</h5>
+                        <a asp-action="Index" class="btn btn-outline-dark rounded-0 mt-3 fw-bold">XEM TẤT CẢ</a>
+                    </div>
+                }
+            </div>
+
+            @if (ViewBag.TotalPages != null && ViewBag.TotalPages > 1)
+            {
+                <nav class="mt-5 pt-3 border-top">
+                    <ul class="pagination justify-content-center mb-0">
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                <a class="page-link shadow-none @(i == ViewBag.CurrentPage ? "bg-dark border-dark text-white" : "text-dark")"
+                                   href="@Url.Action("Index", new { 
+                                       page = i, 
+                                       searchString = ViewBag.SearchString, 
+                                       idLoai = ViewBag.IdLoai, 
+                                       idTh = ViewBag.IdTh, 
+                                       priceRange = ViewBag.PriceRange, 
+                                       sortOrder = ViewBag.SortOrder 
+                                   })">
+                                    @i
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .category-list a {
+        color: #666;
+        transition: all 0.3s ease;
+        border-left: 2px solid transparent;
+        padding-left: 0;
+    }
+
+    .category-list a:hover, .category-list a.active-cate {
+        color: var(--primary-gold, #c5a059);
+        padding-left: 10px;
+        border-left: 2px solid var(--primary-gold, #c5a059);
+    }
+
+    .active-cate {
+        font-weight: 700;
+    }
+    
+    .product-title a:hover {
+        color: var(--primary-gold, #c5a059) !important;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function addToCart(id) {
+            $.ajax({
+                url: '/GioHang/AddToCart',
+                type: 'POST',
+                data: { idSp: id, soLuong: 1 },
+                success: function (res) {
+                    if (res.success) {
+                        $('#lblCartCount').text(res.count);
+                        const Toast = Swal.mixin({
+                            toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true,
+                            didOpen: (toast) => { toast.onmouseenter = Swal.stopTimer; toast.onmouseleave = Swal.resumeTimer; }
+                        });
+                        Toast.fire({ icon: 'success', title: 'Đã thêm vào giỏ hàng!', color: '#c5a059' });
+                    } else {
+                        if(res.message.includes("đăng nhập")) {
+                            Swal.fire({
+                                title: 'Bạn chưa đăng nhập',
+                                text: "Vui lòng đăng nhập để tiếp tục mua sắm!",
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonColor: '#c5a059', cancelButtonColor: '#6c757d',
+                                confirmButtonText: 'Đăng nhập ngay', cancelButtonText: 'Để sau'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    window.location.href = "/Account/Login?returnUrl=" + window.location.pathname;
+                                }
+                            });
+                        } else {
+                            Swal.fire('Rất tiếc', res.message, 'error');
+                        }
+                    }
+                },
+                error: function () { Swal.fire('Lỗi', 'Không thể kết nối tới máy chủ', 'error'); }
+            });
+        }
+    </script>
+}

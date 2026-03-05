@@ -1,0 +1,24 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.ThuongHieu>
+@{
+    ViewData["Title"] = "Quản lý Thương Hiệu"; Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h2 class="fw-bold mb-3">Danh sách Thương Hiệu</h2>
+<a asp-action="Create" class="btn btn-primary mb-3"><i class="fa-solid fa-plus"></i> Thêm Thương hiệu</a>
+
+<table class="table table-bordered bg-white">
+    <thead><tr><th>Logo</th><th>Tên Thương Hiệu</th><th>Địa chỉ</th><th>Thao tác</th></tr></thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td><img src="@item.AnhTh" style="width: 60px; height: 40px; object-fit: contain;" onerror="this.src='/images/no-image.png'" /></td>
+                <td>@item.TenTh</td>
+                <td>@item.DiaChi</td>
+                <td>
+                    <a asp-action="Delete" asp-route-id="@item.IdTh" class="btn btn-sm btn-danger" onclick="return confirm('Xóa?');">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,42 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.LoaiSp>
+@{
+    ViewData["Title"] = "Quản lý Loại Bánh"; Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold">Danh sách Loại Bánh</h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm mới</a>
+</div>
+
+<table class="table table-hover bg-white shadow-sm rounded">
+    <thead class="bg-light">
+        <tr>
+            <th>Tên Loại</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td class="fw-bold">@item.TenLoai</td>
+                <td>
+                    @if (item.TinhTrang == true)
+                    {
+                        <span class="badge bg-success">Hiển thị</span>
+                    }
+                    else
+                    {
+
+                        <span class="badge bg-secondary">Ẩn</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.IdLoaiSp" class="btn btn-sm btn-warning"><i class="fa-solid fa-pen"></i></a>
+                    <a asp-action="Delete" asp-route-id="@item.IdLoaiSp" class="btn btn-sm btn-danger" onclick="return confirm('Xóa loại này?');"><i class="fa-solid fa-trash"></i></a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

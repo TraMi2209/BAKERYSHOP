@@ -1,0 +1,98 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.HoaDon>
+@{
+    ViewData["Title"] = "Lịch sử đơn hàng";
+}
+
+<div class="container py-5 mb-5" style="min-height: 60vh;">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-danger" style="font-family: 'Pacifico', cursive;">Đơn hàng của tôi</h2>
+        <div style="width: 60px; height: 3px; background-color: #dc3545; margin: 10px auto;"></div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light text-secondary">
+                            <tr>
+                                <th class="ps-4 py-3">Mã Đơn</th>
+                                <th class="py-3">Ngày đặt</th>
+                                <th class="py-3">Tổng tiền</th>
+                                <th class="py-3">Trạng thái TT</th>
+                                <th class="py-3">Tình trạng đơn</th>
+                                <th class="text-end pe-4 py-3">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">#MDH-@item.IdHd</td>
+                                    <td>@item.NgayLapHd?.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="fw-bold text-danger">@item.TongTien?.ToString("#,##0") đ</td>
+                                    <td>
+                                        @if (item.DaThanhToan == true)
+                                        {
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success">Đã thanh toán</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning bg-opacity-10 text-dark border border-warning">Chưa thanh toán</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @{
+                                            var badgeClass = "bg-secondary";
+                                            if (item.TinhTrang == "Chờ xác nhận") badgeClass = "bg-warning text-dark";
+                                            else if (item.TinhTrang == "Đã xác nhận") badgeClass = "bg-info";
+                                            else if (item.TinhTrang == "Đang giao hàng") badgeClass = "bg-primary";
+                                            else if (item.TinhTrang == "Đã giao thành công") badgeClass = "bg-success";
+                                            else if (item.TinhTrang == "Đã hủy") badgeClass = "bg-danger";
+                                        }
+                                        <span class="badge @badgeClass">@item.TinhTrang</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a asp-action="OrderDetails" asp-route-id="@item.IdHd" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                                Xem chi tiết
+                                            </a>
+                                            @if (item.TinhTrang == "Chờ xác nhận")
+                                            {
+                                                <form asp-action="CancelOrder" asp-route-id="@item.IdHd" method="post"
+                                                      onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng #MDH-@item.IdHd không?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                                        <i class="fa-solid fa-ban me-1"></i>Hủy đơn
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fa-solid fa-box-open display-1 text-muted opacity-25 mb-4"></i>
+            <h4 class="fw-light">Bạn chưa có đơn hàng nào</h4>
+            <p class="text-muted mb-4">Hãy cùng khám phá những chiếc bánh ngon tuyệt của chúng tôi nhé!</p>
+            <a asp-controller="SanPhams" asp-action="Index" class="btn btn-danger rounded-pill px-5 py-2 fw-bold">Mua sắm ngay</a>
+        </div>
+    }
+</div>

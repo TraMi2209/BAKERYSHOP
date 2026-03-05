@@ -1,0 +1,68 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.HoaDon>
+@{
+    ViewData["Title"] = "Quản lý Đơn hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Quản lý Đơn hàng</h2>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã ĐH</th>
+                    <th>Ngày đặt</th>
+                    <th>Khách hàng</th>
+                    <th>Tổng tiền</th>
+                    <th>Thanh toán</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-danger">#MDH-@item.IdHd</td>
+                        <td>@item.NgayLapHd?.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            <div>@item.HoTenNguoiNhan</div>
+                            <small class="text-muted">@item.SdtnguoiNhan</small>
+                        </td>
+                        <td class="fw-bold">@item.TongTien?.ToString("#,##0") đ</td>
+                        <td>
+                            @if (item.DaThanhToan == true)
+                            {
+                                <span class="badge bg-success">Đã thanh toán</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge bg-warning text-dark">Chưa thanh toán</span>
+                            }
+                        </td>
+                        <td>
+                            @{
+                                var badgeClass = "bg-secondary";
+                                if (item.TinhTrang == "Chờ xác nhận") badgeClass = "bg-warning text-dark";
+                                else if (item.TinhTrang == "Đã xác nhận") badgeClass = "bg-info";
+                                else if (item.TinhTrang == "Đang giao hàng") badgeClass = "bg-primary";
+                                else if (item.TinhTrang == "Đã giao thành công") badgeClass = "bg-success";
+                                else if (item.TinhTrang == "Đã hủy") badgeClass = "bg-danger";
+                            }
+                            <span class="badge @badgeClass">@item.TinhTrang</span>
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.IdHd" class="btn btn-sm btn-info text-white">
+                                <i class="fa-solid fa-eye"></i> Xem chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,24 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.NhaCungCap>
+@{
+    ViewData["Title"] = "Nhà Cung Cấp"; Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h2 class="fw-bold mb-3">Nhà Cung Cấp</h2>
+<a asp-action="Create" class="btn btn-primary mb-3"><i class="fa-solid fa-plus"></i> Thêm NCC</a>
+
+<table class="table table-striped bg-white">
+    <thead><tr><th>Tên NCC</th><th>Số điện thoại</th><th>Địa chỉ</th><th>Thao tác</th></tr></thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td class="fw-bold">@item.TenNcc</td>
+                <td>@item.Sdt</td>
+                <td>@item.DiaChi</td>
+                <td>
+                    <a asp-action="Delete" asp-route-id="@item.IdNcc" class="btn btn-sm btn-danger" onclick="return confirm('Xóa NCC này?');">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

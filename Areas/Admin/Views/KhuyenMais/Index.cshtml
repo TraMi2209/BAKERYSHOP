@@ -1,0 +1,70 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.KhuyenMai>
+@{
+    ViewData["Title"] = "Quản lý Khuyến Mãi"; Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold">Danh sách Khuyến Mãi</h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm mới</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-3">Mã KM</th>
+                    <th>Chương Trình</th>
+                    <th>Mức Giảm</th>
+                    <th>Thời gian</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end pe-3">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="ps-3"><span class="badge bg-dark fs-6 text-uppercase">@item.MaKm</span></td>
+                        <td>
+                            <div class="fw-bold text-danger">@item.MaKm</div>
+                            @if (!string.IsNullOrEmpty(item.ChiTiet))
+                            {
+                                <div class="small text-muted" style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@item.ChiTiet</div>
+                            }
+                        </td>
+                        <td>
+                            @if (item.LoaiKm == true)
+                            {
+                                <span class="badge bg-primary fs-6">-@item.GiaTri?.ToString("#,##0") đ</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger fs-6">-@item.GiaTri%</span>
+                            }
+                        </td>
+                        <td class="small">
+                            <div><strong>BĐ:</strong> @(item.NgayBatDau?.ToString("dd/MM/yyyy") ?? "-")</div>
+                            <div><strong>KT:</strong> @(item.NgayKetThuc?.ToString("dd/MM/yyyy") ?? "-")</div>
+                        </td>
+                        <td>
+                            @if (item.NgayKetThuc.HasValue && item.NgayKetThuc.Value < DateTime.Now)
+                            {
+                                <span class="badge bg-secondary">Hết hạn</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge bg-success">Đang áp dụng</span>
+                            }
+                        </td>
+                        <td class="text-end pe-3">
+                            <a asp-action="Edit" asp-route-id="@item.IdKm" class="btn btn-sm btn-warning"><i class="fa-solid fa-pen"></i></a>
+                            <a asp-action="Delete" asp-route-id="@item.IdKm" class="btn btn-sm btn-danger" onclick="return confirm('Xóa?');"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

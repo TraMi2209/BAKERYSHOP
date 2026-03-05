@@ -1,0 +1,212 @@
+﻿@model WebBanDoNgotV3.Models.HoaDon
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng #" + Model.IdHd;
+}
+
+<div class="container py-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold m-0" style="font-family: 'Playfair Display', serif;">Chi tiết đơn hàng <span class="text-danger">#MDH-@Model.IdHd</span></h3>
+            <span class="text-muted small">Ngày đặt: @Model.NgayLapHd?.ToString("dd/MM/yyyy HH:mm")</span>
+        </div>
+        <a asp-action="OrderHistory" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-circle-exclamation me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100 rounded-3">
+                <div class="card-header bg-white fw-bold py-3"><i class="fa-solid fa-location-dot text-danger me-2"></i> Thông tin nhận hàng</div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Người nhận:</strong> @Model.HoTenNguoiNhan</p>
+                    <p class="mb-2"><strong>Điện thoại:</strong> @Model.SdtnguoiNhan</p>
+                    <p class="mb-2"><strong>Địa chỉ:</strong> @Model.DiaChiNhan</p>
+                    <p class="mb-2"><strong>Phương thức TT:</strong> @Model.PhuongThucTt</p>
+                    <p class="mb-0">
+                        <strong>Trạng thái:</strong>
+                        @{
+                            var statusBadgeClass = "bg-secondary";
+                            if (Model.TinhTrang == "Chờ xác nhận") statusBadgeClass = "bg-warning text-dark";
+                            else if (Model.TinhTrang == "Đã xác nhận") statusBadgeClass = "bg-info";
+                            else if (Model.TinhTrang == "Đang giao hàng") statusBadgeClass = "bg-primary";
+                            else if (Model.TinhTrang == "Đã giao thành công") statusBadgeClass = "bg-success";
+                            else if (Model.TinhTrang == "Đã hủy") statusBadgeClass = "bg-danger";
+                        }
+                        <span class="badge @statusBadgeClass">@Model.TinhTrang</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white fw-bold py-3"><i class="fa-solid fa-box text-primary me-2"></i> Sản phẩm đã mua</div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="bg-light text-secondary">
+                                <tr>
+                                    <th class="ps-4">Sản phẩm</th>
+                                    <th>Đơn giá</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end pe-4">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var reviewedIds = ViewBag.ReviewedProductIds as List<int?> ?? new List<int?>();
+                                }
+
+                                @foreach (var item in Model.ChiTietHds)
+                                {
+                                    var thanhTien = item.GiaBan * item.SoLuong;
+                                    bool isReviewed = reviewedIds.Contains(item.IdSp);
+
+                                    <tr>
+                                        <td class="ps-4 py-3">
+                                            <div class="d-flex align-items-center">
+                                                <a asp-controller="SanPhams" asp-action="Details" asp-route-id="@item.IdSp">
+                                                    <img src="@item.IdSpNavigation?.AnhSp" class="rounded border" style="width: 60px; height: 60px; object-fit: cover;" onerror="this.src='/images/no-image.png'" />
+                                                </a>
+                                                <div class="ms-3">
+                                                    <h6 class="mb-1 fw-bold">
+                                                        <a asp-controller="SanPhams" asp-action="Details" asp-route-id="@item.IdSp" class="text-dark text-decoration-none">@item.IdSpNavigation?.TenSp</a>
+                                                    </h6>
+                                                    @if (!string.IsNullOrEmpty(item.GhiChu))
+                                                    {
+                                                        <small class="text-muted fst-italic"><i class="fa-solid fa-note-sticky"></i> @item.GhiChu</small>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@item.GiaBan?.ToString("#,##0") đ</td>
+                                        <td class="text-center">@item.SoLuong</td>
+                                        <td class="text-end pe-4 fw-bold text-danger">
+                                            @thanhTien?.ToString("#,##0") đ
+
+                                            @if (Model.TinhTrang == "Đã giao thành công")
+                                            {
+                                                <div class="mt-2">
+                                                    @if (isReviewed)
+                                                    {
+                                                        <span class="badge bg-success bg-opacity-10 text-success border border-success"><i class="fa-solid fa-check"></i> Đã đánh giá</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" class="btn btn-sm btn-outline-warning text-dark fw-bold rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#reviewModal-@item.IdSp">
+                                                            <i class="fa-solid fa-star text-warning"></i> Đánh giá
+                                                        </button>
+
+                                                        <div class="modal fade text-start" id="reviewModal-@item.IdSp" tabindex="-1" aria-hidden="true">
+                                                            <div class="modal-dialog modal-dialog-centered">
+                                                                <div class="modal-content border-0 shadow-lg">
+                                                                    <div class="modal-header bg-light">
+                                                                        <h5 class="modal-title fw-bold" style="font-family: 'Playfair Display', serif;">Đánh giá sản phẩm</h5>
+                                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                    </div>
+                                                                    <form asp-action="SubmitReview" method="post">
+                                                                        <div class="modal-body p-4">
+                                                                            <input type="hidden" name="IdSp" value="@item.IdSp" />
+                                                                            <input type="hidden" name="IdHd" value="@Model.IdHd" />
+
+                                                                            <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+                                                                                <img src="@item.IdSpNavigation?.AnhSp" width="60" height="60" class="rounded border me-3 object-fit-cover" onerror="this.src='/images/no-image.png'" />
+                                                                                <h6 class="fw-bold mb-0">@item.IdSpNavigation?.TenSp</h6>
+                                                                            </div>
+
+                                                                            <div class="mb-4 text-center">
+                                                                                <label class="form-label text-muted small text-uppercase">Chất lượng sản phẩm</label><br />
+                                                                                <div class="rating-stars text-warning fs-1" style="cursor:pointer;" id="stars-@item.IdSp">
+                                                                                    <i class="fa-solid fa-star" onclick="setRating(@item.IdSp, 1)"></i>
+                                                                                    <i class="fa-solid fa-star" onclick="setRating(@item.IdSp, 2)"></i>
+                                                                                    <i class="fa-solid fa-star" onclick="setRating(@item.IdSp, 3)"></i>
+                                                                                    <i class="fa-solid fa-star" onclick="setRating(@item.IdSp, 4)"></i>
+                                                                                    <i class="fa-solid fa-star" onclick="setRating(@item.IdSp, 5)"></i>
+                                                                                </div>
+                                                                                <input type="hidden" name="SoSao" id="ratingValue-@item.IdSp" value="5" required />
+                                                                            </div>
+
+                                                                            <div class="mb-3">
+                                                                                <label class="form-label text-muted small text-uppercase">Chia sẻ thêm</label>
+                                                                                <textarea name="BinhLuan" class="form-control shadow-none rounded-0 border-secondary" rows="3" placeholder="Hãy chia sẻ cảm nhận của bạn về sản phẩm này nhé..." required></textarea>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="modal-footer border-0 bg-light">
+                                                                            <button type="button" class="btn btn-secondary rounded-0" data-bs-dismiss="modal">Hủy</button>
+                                                                            <button type="submit" class="btn btn-gold text-white rounded-0 px-4" style="background-color: #c5a059;">Gửi đánh giá</button>
+                                                                        </div>
+                                                                    </form>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="bg-light">
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold py-3">Tổng thanh toán:</td>
+                                    <td class="text-end pe-4 fw-bold fs-5 text-danger py-3">@Model.TongTien?.ToString("#,##0") đ</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.TinhTrang == "Chờ xác nhận")
+            {
+                <div class="text-end mt-3">
+                    <form asp-action="CancelOrder" asp-route-id="@Model.IdHd" method="post" class="d-inline"
+                          onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng #MDH-@Model.IdHd không?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger rounded-pill px-4">
+                            <i class="fa-solid fa-ban me-1"></i> Hủy đơn hàng
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function setRating(spId, rating) {
+            // Cập nhật giá trị vào input ẩn
+            document.getElementById('ratingValue-' + spId).value = rating;
+
+            // Cập nhật giao diện sao
+            let starContainer = document.getElementById('stars-' + spId);
+            let stars = starContainer.getElementsByTagName('i');
+
+            for (let i = 0; i < stars.length; i++) {
+                if (i < rating) {
+                    stars[i].className = 'fa-solid fa-star';
+                } else {
+                    stars[i].className = 'fa-regular fa-star';
+                }
+            }
+        }
+    </script>
+}

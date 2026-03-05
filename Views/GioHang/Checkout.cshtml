@@ -1,0 +1,187 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.GioHang>
+@{
+    ViewData["Title"] = "Thanh toán đơn hàng";
+    double tongTien = 0;
+    var user = ViewBag.User as WebBanDoNgotV3.Models.NguoiDung;
+}
+
+<div class="container py-5 mb-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-danger" style="font-family: 'Pacifico', cursive;">Hoàn tất đơn hàng</h2>
+        <p class="text-muted">Vui lòng kiểm tra lại thông tin giao hàng</p>
+    </div>
+
+    <form asp-action="Checkout" method="post" id="checkoutForm">
+        <input type="hidden" name="MaKhuyenMai" id="MaKhuyenMaiToSubmit" value="" />
+
+        <div class="row g-5">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4 border-bottom pb-3">Thông tin nhận hàng</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" name="HoTenNguoiNhan" class="form-control" value="@user?.HoTen" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Số điện thoại <span class="text-danger">*</span></label>
+                            <input type="text" name="SdtnguoiNhan" class="form-control" value="@user?.Sdt" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                            <textarea name="DiaChiNhan" class="form-control" rows="3" required>@user?.DiaChi</textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Ghi chú (Tùy chọn)</label>
+                            <textarea name="GhiChu" class="form-control" rows="2" placeholder="Ví dụ: Giao giờ hành chính..."></textarea>
+                        </div>
+
+                        <h5 class="fw-bold mb-3 border-bottom pb-3 mt-5">Phương thức thanh toán</h5>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="PhuongThucTt" id="paymentCOD" value="COD" checked>
+                            <label class="form-check-label fw-bold" for="paymentCOD">
+                                <i class="fa-solid fa-money-bill-wave text-success me-2"></i> Thanh toán khi nhận hàng (COD)
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="PhuongThucTt" id="paymentBank" value="Chuyển khoản">
+                            <label class="form-check-label fw-bold text-primary" for="paymentBank">
+                                <i class="fa-solid fa-qrcode me-2"></i> Chuyển khoản ngân hàng (Quét mã QR tự động)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm bg-light rounded-3 sticky-top" style="top: 100px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4 text-uppercase">Tóm tắt đơn hàng</h5>
+
+                        <div class="order-items mb-4" style="max-height: 300px; overflow-y: auto;">
+                            @foreach (var item in Model)
+                            {
+                                var giaGoc = item.IdSpNavigation?.GiaBan ?? 0;
+                                var km = item.IdSpNavigation?.IdKmNavigation;
+                                decimal giaBan = giaGoc;
+
+                                if (km != null && km.GiaTri > 0)
+                                {
+                                    if (km.LoaiKm == true)
+                                    {
+                                        giaBan = giaGoc - (decimal)km.GiaTri;
+                                        if (giaBan < 0) giaBan = 0;
+                                    }
+                                    else
+                                    {
+                                        giaBan = giaGoc * (100 - (decimal)km.GiaTri) / 100;
+                                    }
+                                }
+
+                                var thanhTien = giaBan * item.SoLuong;
+                                tongTien += (double)thanhTien;
+
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="position-relative me-3">
+                                        <img src="@item.IdSpNavigation?.AnhSp" class="rounded border" style="width: 65px; height: 65px; object-fit: cover;" onerror="this.src='/images/no-image.png'">
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary">
+                                            @item.SoLuong
+                                        </span>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0 text-dark" style="font-size: 0.9rem;">@item.IdSpNavigation?.TenSp</h6>
+                                        <small class="text-danger fw-bold">@giaBan.ToString("#,##0") đ</small>
+                                    </div>
+                                    <div class="fw-bold text-end ms-2">
+                                        @thanhTien?.ToString("#,##0") đ
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mb-4 border-top border-bottom py-3">
+                            <label class="form-label fw-bold">Mã khuyến mãi</label>
+                            <div class="input-group">
+                                <input type="text" id="promoCodeInput" class="form-control text-uppercase border-secondary shadow-none" placeholder="Nhập mã...">
+                                <button type="button" class="btn btn-dark" onclick="applyPromo()">Áp dụng</button>
+                            </div>
+                            <small id="promoMessage" class="mt-1 d-block fw-bold"></small>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Tạm tính:</span>
+                            <span class="fw-bold">@tongTien.ToString("#,##0") đ</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3 text-success d-none" id="discountRow">
+                            <span>Giảm giá mã <span id="discountLabel"></span>:</span>
+                            <span class="fw-bold">-<span id="discountAmount">0</span> đ</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Phí giao hàng:</span>
+                            <span class="fw-bold text-success">Miễn phí</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="h5 fw-bold text-dark">Tổng cộng:</span>
+                            <span class="h4 fw-bold text-danger" id="finalTotal">@tongTien.ToString("#,##0") đ</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger w-100 py-3 fw-bold text-uppercase rounded-pill shadow-sm">
+                            ĐẶT HÀNG NGAY
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        let originalTotal = @tongTien;
+
+        function applyPromo() {
+            let code = $('#promoCodeInput').val().trim();
+            if (!code) {
+                $('#promoMessage').text('Vui lòng nhập mã!').removeClass('text-success').addClass('text-danger');
+                return;
+            }
+
+            $.post('/GioHang/CheckPromoCode', { code: code }, function(res) {
+                if (res.success) {
+                    $('#promoMessage').text("Áp dụng mã thành công!").removeClass('text-danger').addClass('text-success');
+                    $('#MaKhuyenMaiToSubmit').val(code);
+
+                    let discountValue = 0;
+                    if (res.loaiKm === true) {
+                        discountValue = res.giaTri;
+                        $('#discountLabel').text(code);
+                    } else {
+                        discountValue = originalTotal * res.giaTri / 100;
+                        $('#discountLabel').text(code + ' (' + res.giaTri + '%)');
+                    }
+
+                    let newTotal = originalTotal - discountValue;
+                    if (newTotal < 0) newTotal = 0;
+
+                    $('#discountRow').removeClass('d-none');
+                    $('#discountAmount').text(discountValue.toLocaleString());
+                    $('#finalTotal').text(newTotal.toLocaleString() + ' đ');
+
+                } else {
+                    $('#promoMessage').text(res.message).removeClass('text-success').addClass('text-danger');
+                    $('#MaKhuyenMaiToSubmit').val("");
+                    $('#discountRow').addClass('d-none');
+                    $('#finalTotal').text(originalTotal.toLocaleString() + ' đ');
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,174 @@
+﻿@{
+    ViewData["Title"] = "Nhập Hàng Mới";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    // Serialize dữ liệu sang JSON để dùng trong JavaScript
+    var listSanPhams = Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ListSanPhams);
+    var listThuongHieu = Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ListThuongHieu);
+}
+
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">Tạo Phiếu Nhập Kho</h1>
+
+    <form asp-action="Create" method="post" id="formNhapHang">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 bg-primary text-white">
+                        <h6 class="m-0 font-weight-bold">Thông tin phiếu</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group mb-3">
+                            <label class="fw-bold">Nhà Cung Cấp</label>
+                            <select name="IdNcc" class="form-control" asp-items="ViewBag.IdNcc"></select>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class="fw-bold">Người nhập</label>
+                            <input type="text" class="form-control" value="Admin (Hiện tại)" readonly />
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class="fw-bold">Ngày nhập</label>
+                            <input type="text" class="form-control" value="@DateTime.Now.ToString("dd/MM/yyyy HH:mm")" readonly />
+                        </div>
+                        <hr />
+                        <h4 class="text-center text-danger fw-bold">Tổng: <span id="spanTongTien">0</span> đ</h4>
+
+                        <button type="submit" class="btn btn-success w-100 mt-3 py-2 fw-bold shadow">
+                            <i class="fas fa-save"></i> LƯU PHIẾU NHẬP
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white">
+                        <h6 class="m-0 font-weight-bold text-primary">Chi tiết nhập hàng</h6>
+                        <button type="button" class="btn btn-primary btn-sm shadow-sm" onclick="themDong()">
+                            <i class="fas fa-plus"></i> Thêm dòng
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover m-0 align-middle">
+                                <thead class="table-dark text-center">
+                                    <tr>
+                                        <th style="width: 25%">Thương hiệu </th>
+                                        <th style="width: 30%">Sản phẩm</th>
+                                        <th style="width: 15%">Số lượng</th>
+                                        <th style="width: 20%">Giá nhập</th>
+                                        <th style="width: 10%">Xóa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tblChiTiet">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // 1. Hứng dữ liệu từ Server
+        var dsSanPham = @Html.Raw(listSanPhams);
+        var dsThuongHieu = @Html.Raw(listThuongHieu);
+
+        // 2. Tạo dropdown Thương Hiệu
+        function getThuongHieuSelect() {
+            let html = '<select class="form-control form-select" onchange="locSanPham(this)">';
+            html += '<option value="">-- Tất cả --</option>';
+            dsThuongHieu.forEach(th => {
+                html += `<option value="${th.IdTh}">${th.TenTh}</option>`;
+            });
+            html += '</select>';
+            return html;
+        }
+
+        // 3. Hàm thêm dòng mới
+        function themDong() {
+            let tr = `
+                <tr>
+                    <td>${getThuongHieuSelect()}</td>
+                    <td>
+                        <select name="IdSp" class="form-control form-select sp-select">
+                            ${getOptionsSanPham(null)} </select>
+                    </td>
+                    <td><input type="number" name="SoLuong" class="form-control sl-input text-center" value="1" min="1" onchange="tinhTong()" /></td>
+                    <td>
+                        <div class="input-group">
+                            <input type="number" name="GiaNhap" class="form-control gia-input text-end" value="0" min="0" step="1000" onchange="tinhTong()" />
+                            <span class="input-group-text">đ</span>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="xoaDong(this)"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+            document.getElementById("tblChiTiet").insertAdjacentHTML('beforeend', tr);
+        }
+
+        // 4. Hàm sinh Options cho Dropdown Sản Phẩm
+        function getOptionsSanPham(idThuongHieu) {
+            let html = '';
+            let listLoc = dsSanPham;
+
+            // Nếu có chọn thương hiệu thì lọc, không thì lấy hết
+            if (idThuongHieu) {
+                listLoc = dsSanPham.filter(sp => sp.IdTh == idThuongHieu);
+            }
+
+            if (listLoc.length === 0) {
+                html = '<option value="">-- Không có bánh nào --</option>';
+            } else {
+                listLoc.forEach(sp => {
+                    html += `<option value="${sp.IdSp}">${sp.TenSp}</option>`;
+                });
+            }
+            return html;
+        }
+
+        // 5. Sự kiện khi chọn Thương hiệu -> Lọc lại Sản phẩm dòng đó
+        function locSanPham(selectThuongHieu) {
+            // Tìm thẻ tr cha
+            let row = selectThuongHieu.closest('tr');
+            // Tìm dropdown sản phẩm trong dòng đó
+            let selectSp = row.querySelector('.sp-select');
+
+            // Lấy ID thương hiệu vừa chọn
+            let idTh = selectThuongHieu.value;
+
+            // Render lại options
+            selectSp.innerHTML = getOptionsSanPham(idTh);
+        }
+
+        // 6. Xóa dòng
+        function xoaDong(btn) {
+            if(document.querySelectorAll("#tblChiTiet tr").length > 1){
+                btn.closest('tr').remove();
+                tinhTong();
+            } else {
+                alert("Phải nhập ít nhất 1 dòng!");
+            }
+        }
+
+        // 7. Tính tổng tiền
+        function tinhTong() {
+            let tong = 0;
+            let rows = document.querySelectorAll("#tblChiTiet tr");
+            rows.forEach(row => {
+                let sl = parseFloat(row.querySelector(".sl-input").value) || 0;
+                let gia = parseFloat(row.querySelector(".gia-input").value) || 0;
+                tong += (sl * gia);
+            });
+            document.getElementById("spanTongTien").innerText = tong.toLocaleString('vi-VN');
+        }
+
+        // Mặc định thêm 1 dòng khi vào trang
+        themDong();
+    </script>
+}

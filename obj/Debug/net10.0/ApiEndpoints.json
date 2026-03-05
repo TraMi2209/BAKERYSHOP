@@ -1,0 +1,18 @@
+[
+  {
+    "ContainingType": "WebBanDoNgotV3.Controllers.WebhookController",
+    "Method": "SePayCallback",
+    "RelativePath": "api/Webhook/sepay",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "payload",
+        "Type": "WebBanDoNgotV3.Controllers.SePayWebhookPayload",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  }
+]

@@ -1,0 +1,98 @@
+﻿@model WebBanDoNgotV3.Models.NguoiDung
+
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 text-center">
+                    <h4 class="fw-bold text-danger m-0" style="font-family: 'Pacifico', cursive;">Cập nhật hồ sơ</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="EditProfile" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="row">
+                            <div class="col-md-4 text-center mb-4 mb-md-0">
+                                <div class="mb-3">
+                                    <img id="avatarPreview" src="@(Model.Avatar ?? "/images/avatars/default-user.png")"
+                                         class="rounded-circle shadow-sm border"
+                                         style="width: 150px; height: 150px; object-fit: cover;"
+                                         alt="Avatar" onerror="this.src='/images/avatars/default-user.png'" />
+                                </div>
+                                <label class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-camera me-1"></i> Đổi ảnh
+                                    <input type="file" name="AvatarFile" class="d-none" accept="image/*" onchange="previewImage(this)" />
+                                </label>
+                            </div>
+
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Họ và tên</label>
+                                    <input asp-for="HoTen" class="form-control" />
+                                    <span asp-validation-for="HoTen" class="text-danger"></span>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Số điện thoại</label>
+                                        <input asp-for="Sdt" class="form-control" />
+                                        <span asp-validation-for="Sdt" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Giới tính</label>
+                                        <select asp-for="GioiTinh" class="form-select">
+                                            <option value="">-- Chọn --</option>
+                                            <option value="Nam">Nam</option>
+                                            <option value="Nữ">Nữ</option>
+                                            <option value="Khác">Khác</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Ngày sinh</label>
+                                    <input asp-for="NgaySinh" type="date" class="form-control" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Địa chỉ nhận hàng</label>
+                                    <textarea asp-for="DiaChi" class="form-control" rows="2"></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold text-muted">Email (Không thể sửa)</label>
+                                    <input asp-for="Email" class="form-control bg-light" readonly />
+                                </div>
+
+                                <div class="d-grid mt-4">
+                                    <button type="submit" class="btn btn-danger fw-bold py-2">LƯU THAY ĐỔI</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('avatarPreview').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

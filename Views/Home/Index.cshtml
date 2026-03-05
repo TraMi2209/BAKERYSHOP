@@ -1,0 +1,402 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.SanPham>
+@{
+    ViewData["Title"] = "Trang chủ Luxury";
+}
+
+<!-- ===== HERO CAROUSEL ===== -->
+<div id="heroCarousel" class="carousel slide hero-slider" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+    </div>
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="~/images/banner/home_bannerslider_1_picture.jpg" class="d-block w-100" alt="Banner 1"
+                 onerror="this.src='https://images.unsplash.com/photo-1626803775151-61d756612fcd?q=80&w=2070&auto=format&fit=crop'">
+            <div class="carousel-caption">
+                <h5 class="hero-subtitle">NGHỆ THUẬT LÀM BÁNH</h5>
+                <h1 class="hero-title">Hương Vị Của Sự Tinh Tế</h1>
+                <a asp-controller="SanPhams" asp-action="Index" class="btn btn-gold btn-gold-pulse mt-3">KHÁM PHÁ MENU</a>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="~/images/banner/istockphoto-921788748-612x612.jpg" class="d-block w-100" alt="Banner 2"
+                 onerror="this.src='https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=2070&auto=format&fit=crop'">
+            <div class="carousel-caption">
+                <h5 class="hero-subtitle">NGUYÊN LIỆU THƯỢNG HẠNG</h5>
+                <h1 class="hero-title">Ngọt Ngào Từng Khoảnh Khắc</h1>
+                <a asp-controller="SanPhams" asp-action="Index" class="btn btn-gold btn-gold-pulse mt-3">ĐẶT BÁNH NGAY</a>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<!-- ===== BRAND PARTNERS ===== -->
+<section class="py-2 bg-white border-bottom position-relative reveal">
+    <div class="container">
+        <div class="text-center mb-3">
+            <h5 class="text-uppercase fw-bold m-0" style="color: #d00000; letter-spacing: 2px;">
+                <i class="fa-solid fa-fan me-2"></i> Đối Tác Đồng Hành <i class="fa-solid fa-fan ms-2"></i>
+            </h5>
+        </div>
+
+        <div id="brandCarousel" class="carousel slide px-4" data-bs-ride="carousel">
+            <div class="carousel-inner py-2">
+                @{
+                    var brands = ViewBag.Brands as List<WebBanDoNgotV3.Models.ThuongHieu>;
+                    if (brands != null && brands.Any())
+                    {
+                        var chunks = brands.Chunk(5).ToList();
+                        for (int i = 0; i < chunks.Count; i++)
+                        {
+                            <div class="carousel-item @(i == 0 ? "active" : "")">
+                                <div class="row row-cols-2 row-cols-md-5 justify-content-center align-items-center g-3">
+                                    @foreach (var brand in chunks[i])
+                                    {
+                                        <div class="col">
+                                            <a asp-controller="SanPhams" asp-action="Index" asp-route-idTh="@brand.IdTh" class="text-decoration-none brand-link d-block">
+                                                <div class="tet-frame">
+                                                    <img src="@(brand.AnhTh ?? "/images/no-image.png")" alt="@brand.TenTh"
+                                                         class="img-fluid brand-logo"
+                                                         title="@brand.TenTh"
+                                                         onerror="this.src='https://placehold.co/200x100?text=LOGO'" />
+
+                                                    <span class="tet-flower flower-tl">🌸</span>
+                                                    <span class="tet-flower flower-br">🌸</span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-3">Đang cập nhật danh sách thương hiệu...</div>
+                    }
+                }
+            </div>
+
+            @if (ViewBag.Brands != null && ((List<WebBanDoNgotV3.Models.ThuongHieu>)ViewBag.Brands).Count > 5)
+            {
+                <button class="carousel-control-prev" type="button" data-bs-target="#brandCarousel" data-bs-slide="prev" style="width: 3%; left: -10px;">
+                    <span class="carousel-control-prev-icon bg-danger rounded-circle p-2 shadow" aria-hidden="true" style="width: 2rem; height: 2rem; background-size: 50%;"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#brandCarousel" data-bs-slide="next" style="width: 3%; right: -10px;">
+                    <span class="carousel-control-next-icon bg-danger rounded-circle p-2 shadow" aria-hidden="true" style="width: 2rem; height: 2rem; background-size: 50%;"></span>
+                </button>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ===== WHY CHOOSE US (NEW) ===== -->
+<section class="py-5 position-relative" style="background: var(--body-bg);">
+    <!-- Floating decorations -->
+    <span class="floating-decoration" style="top: 10%; left: 5%;">🧁</span>
+    <span class="floating-decoration" style="top: 60%; right: 8%;">🎂</span>
+    <span class="floating-decoration" style="bottom: 10%; left: 15%;">🍰</span>
+
+    <div class="container py-3">
+        <div class="text-center mb-5 reveal">
+            <span class="text-uppercase text-muted" style="letter-spacing: 3px; font-size: 0.85rem;">Bakery Shop</span>
+            <h2 class="display-5 mt-2 shimmer-text">Tại Sao Chọn Chúng Tôi?</h2>
+            <div class="section-divider"></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6 reveal" style="transition-delay: 0.1s;">
+                <div class="why-card h-100">
+                    <div class="why-card-icon">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Nguyên Liệu Sạch</h5>
+                    <p class="text-muted small mb-0">100% nguyên liệu nhập khẩu từ Pháp, Bỉ. Không chất bảo quản, an toàn tuyệt đối.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 reveal" style="transition-delay: 0.2s;">
+                <div class="why-card h-100">
+                    <div class="why-card-icon">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Giao Hàng Nhanh</h5>
+                    <p class="text-muted small mb-0">Giao hàng trong 60 phút nội thành. Đóng gói cẩn thận, giữ nguyên hương vị.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 reveal" style="transition-delay: 0.3s;">
+                <div class="why-card h-100">
+                    <div class="why-card-icon">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Công Thức Độc Quyền</h5>
+                    <p class="text-muted small mb-0">Bí quyết 20 năm từ nghệ nhân làm bánh hàng đầu Việt Nam.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 reveal" style="transition-delay: 0.4s;">
+                <div class="why-card h-100">
+                    <div class="why-card-icon">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Hỗ Trợ 24/7</h5>
+                    <p class="text-muted small mb-0">Đội ngũ tư vấn nhiệt tình, sẵn sàng hỗ trợ mọi lúc mọi nơi.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== BEST SELLER PRODUCTS ===== -->
+<div class="container py-5 my-4">
+    <div class="text-center mb-5 reveal">
+        <span class="text-uppercase text-muted" style="letter-spacing: 3px; font-size: 0.85rem;">Bộ Sưu Tập</span>
+        <h2 class="display-5 mt-2 shimmer-text">Bánh Ngọt Best Seller</h2>
+        <div class="section-divider"></div>
+    </div>
+
+    <div class="row g-4">
+        @if (Model != null && Model.Any())
+        {
+            int cardIndex = 0;
+            @foreach (var item in Model)
+            {
+                <div class="col-md-3 col-6 product-card-stagger" style="transition-delay: @(cardIndex * 0.1)s;">
+                    <div class="product-card h-100">
+                        <div class="product-img-wrap">
+                            <a asp-controller="SanPhams" asp-action="Details" asp-route-id="@item.IdSp">
+                                <img src="@(item.AnhSp ?? "/images/no-image.png")" class="product-img" alt="@item.TenSp"
+                                     onerror="this.src='https://via.placeholder.com/300'" />
+                            </a>
+
+                            <div class="product-overlay">
+                                <a asp-controller="SanPhams" asp-action="Details" asp-route-id="@item.IdSp" class="btn btn-gold btn-gold-pulse rounded-0 px-4">
+                                    XEM CHI TIẾT
+                                </a>
+                            </div>
+
+                            @if (item.IdKmNavigation != null && item.IdKmNavigation.GiaTri > 0)
+                            {
+                                <span class="badge bg-dark position-absolute top-0 start-0 m-3 rounded-0 px-3 py-2">-@item.IdKmNavigation.GiaTri%</span>
+                            }
+                        </div>
+
+                        <div class="product-info">
+                            <div class="small text-muted text-uppercase mb-1">@item.IdLoaiSpNavigation?.TenLoai</div>
+                            <h3 class="product-title">
+                                <a asp-controller="SanPhams" asp-action="Details" asp-route-id="@item.IdSp">@item.TenSp</a>
+                            </h3>
+                            <div class="product-price">
+                                @if (item.IdKmNavigation != null && item.IdKmNavigation.GiaTri > 0)
+                                {
+                                    var giaGoc = item.GiaBan ?? 0;
+                                    var giam = item.IdKmNavigation.GiaTri ?? 0;
+                                    var giaMoi = giaGoc * (100 - giam) / 100;
+                                    <span class="text-danger fw-bold">@giaMoi.ToString("#,##0") đ</span>
+                                    <span class="text-muted text-decoration-line-through small ms-2">@giaGoc.ToString("#,##0") đ</span>
+                                }
+                                else
+                                {
+                                    <span>@item.GiaBan?.ToString("#,##0") đ</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                cardIndex++;
+            }
+        }
+    </div>
+
+    <div class="text-center mt-5 reveal">
+        <a asp-controller="SanPhams" asp-action="Index" class="btn btn-outline-gold btn-gold-pulse">XEM TOÀN BỘ SẢN PHẨM</a>
+    </div>
+</div>
+
+<!-- ===== ABOUT US - ENHANCED ===== -->
+<section class="py-5 bg-light" id="about">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-md-6 order-md-2 reveal-right">
+                <div class="about-image-wrapper">
+                    <img src="~/images/banner/istockphoto-921788748-612x612.jpg" class="img-fluid shadow-lg rounded" alt="Baker"
+                         onerror="this.src='https://images.unsplash.com/photo-1556910103-1c02745a30bf?q=80&w=1000&auto=format&fit=crop'">
+                </div>
+            </div>
+            <div class="col-md-6 order-md-1 pe-md-5 reveal-left">
+                <span class="fw-bold text-uppercase" style="color: var(--primary-gold); letter-spacing: 3px; font-size: 0.85rem;">Về Chúng Tôi</span>
+                <h2 class="display-5 my-3">Tâm Huyết Của Người Thợ Làm Bánh</h2>
+                <p class="text-muted mb-4">
+                    Tại Bakery Shop, chúng tôi không chỉ làm bánh, chúng tôi tạo ra những tác phẩm nghệ thuật.
+                    Mỗi chiếc bánh là sự kết hợp hoàn hảo giữa nguyên liệu thượng hạng nhập khẩu từ Pháp và công thức bí truyền 20 năm.
+                </p>
+
+                <!-- Counter Animation Row -->
+                <div class="row g-0 mt-4 reveal" style="transition-delay: 0.3s;">
+                    <div class="col-4 counter-box">
+                        <div class="counter-number" data-target="20">0</div>
+                        <div class="counter-label">Năm Kinh Nghiệm</div>
+                    </div>
+                    <div class="col-4 counter-box">
+                        <div class="counter-number" data-target="5000">0</div>
+                        <div class="counter-label">Khách Hàng</div>
+                    </div>
+                    <div class="col-4 counter-box">
+                        <div class="counter-number" data-target="100">0</div>
+                        <div class="counter-label">Loại Bánh</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== TESTIMONIALS (NEW) ===== -->
+<section class="py-5" style="background: var(--body-bg);">
+    <div class="container py-4">
+        <div class="text-center mb-5 reveal">
+            <span class="text-uppercase text-muted" style="letter-spacing: 3px; font-size: 0.85rem;">Phản Hồi</span>
+            <h2 class="display-5 mt-2">Khách Hàng Nói Gì?</h2>
+            <div class="section-divider"></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4 reveal" style="transition-delay: 0.1s;">
+                <div class="testimonial-card h-100">
+                    <div class="quote-icon"><i class="fa-solid fa-quote-left"></i></div>
+                    <div class="testimonial-stars mb-3 mt-2">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-muted mb-4">"Bánh rất ngon, nhân mềm mịn. Mình đã đặt lại 3 lần trong tháng này. Dịch vụ giao hàng rất nhanh!"</p>
+                    <div class="d-flex align-items-center">
+                        <img src="https://i.pravatar.cc/100?img=1" class="testimonial-avatar me-3" alt="Customer"
+                             onerror="this.src='https://ui-avatars.com/api/?name=ML&background=c5a059&color=fff'">
+                        <div>
+                            <h6 class="fw-bold mb-0">Minh Linh</h6>
+                            <small class="text-muted">Khách hàng thân thiết</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 reveal" style="transition-delay: 0.2s;">
+                <div class="testimonial-card h-100">
+                    <div class="quote-icon"><i class="fa-solid fa-quote-left"></i></div>
+                    <div class="testimonial-stars mb-3 mt-2">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-muted mb-4">"Đặt bánh sinh nhật cho con, cả nhà ai cũng khen. Bánh đẹp mắt, hương vị tuyệt vời. Chắc chắn sẽ quay lại!"</p>
+                    <div class="d-flex align-items-center">
+                        <img src="https://i.pravatar.cc/100?img=5" class="testimonial-avatar me-3" alt="Customer"
+                             onerror="this.src='https://ui-avatars.com/api/?name=TH&background=c5a059&color=fff'">
+                        <div>
+                            <h6 class="fw-bold mb-0">Thanh Huyền</h6>
+                            <small class="text-muted">Khách hàng VIP</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 reveal" style="transition-delay: 0.3s;">
+                <div class="testimonial-card h-100">
+                    <div class="quote-icon"><i class="fa-solid fa-quote-left"></i></div>
+                    <div class="testimonial-stars mb-3 mt-2">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star-half-stroke"></i>
+                    </div>
+                    <p class="text-muted mb-4">"Mình rất thích tiramisu ở đây, đậm đà và không quá ngọt. Website dễ đặt hàng, thanh toán nhanh gọn!"</p>
+                    <div class="d-flex align-items-center">
+                        <img src="https://i.pravatar.cc/100?img=8" class="testimonial-avatar me-3" alt="Customer"
+                             onerror="this.src='https://ui-avatars.com/api/?name=DK&background=c5a059&color=fff'">
+                        <div>
+                            <h6 class="fw-bold mb-0">Đình Khoa</h6>
+                            <small class="text-muted">Khách hàng mới</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== NEWSLETTER - ENHANCED ===== -->
+<section class="py-5 text-center newsletter-section">
+    <div class="container reveal">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <i class="fa-regular fa-envelope fs-1 mb-3" style="color: var(--primary-gold);"></i>
+                <h3 class="mb-3">Đăng Ký Nhận Tin</h3>
+                <p class="text-muted mb-4">Nhận thông tin về các loại bánh mới và ưu đãi đặc biệt.</p>
+                <form class="d-flex">
+                    <input class="form-control me-2 rounded-0 border-dark" type="email" placeholder="Email của bạn...">
+                    <button class="btn btn-dark rounded-0 px-4 btn-gold-pulse" type="submit">GỬI</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== INLINE STYLES (Tet Frame) ===== -->
+<style>
+    /* Khung Tết cho logo */
+    .tet-frame {
+        position: relative;
+        padding: 10px;
+        background: #fff;
+        border: 2px solid #d00000;
+        border-radius: 12px;
+        box-shadow: inset 0 0 0 2px #ffcc00, 0 4px 10px rgba(208, 0, 0, 0.1);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        height: 140px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .brand-link:hover .tet-frame {
+        transform: translateY(-5px);
+        box-shadow: inset 0 0 0 2px #ffeb3b, 0 10px 25px rgba(208, 0, 0, 0.2);
+        border-color: #ff0000;
+        background: #fffaf0;
+    }
+
+    .brand-logo {
+        max-height: 90px;
+        width: auto;
+        max-width: 90%;
+        filter: grayscale(100%);
+        opacity: 0.8;
+        transition: all 0.3s ease;
+    }
+
+    .brand-link:hover .brand-logo {
+        filter: grayscale(0%);
+        opacity: 1;
+        transform: scale(1.1);
+    }
+
+    .tet-flower {
+        position: absolute;
+        font-size: 16px;
+        opacity: 0.8;
+        pointer-events: none;
+    }
+
+    .flower-tl { top: 8px; left: 8px; transform: rotate(-45deg); }
+    .flower-br { bottom: 8px; right: 8px; transform: rotate(135deg); }
+</style>

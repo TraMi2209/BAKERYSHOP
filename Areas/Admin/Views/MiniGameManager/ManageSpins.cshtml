@@ -1,0 +1,65 @@
+﻿@model IEnumerable<WebBanDoNgotV3.Models.NguoiDung>
+@{
+    ViewData["Title"] = "Quản Lý Lượt Quay";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success fw-bold"><i class="fa-solid fa-check me-2"></i>@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i>@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold"><i class="fa-solid fa-users-gear text-primary me-2"></i> Quản Lý Lượt Quay Người Dùng</h4>
+        <a asp-action="Index" class="btn btn-secondary fw-bold">
+            <i class="fa-solid fa-rotate-left me-1"></i> Quay lại Lịch sử
+        </a>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered text-center align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th class="text-start">Khách Hàng</th>
+                            <th>Email</th>
+                            <th>Lượt Quay Hiện Tại</th>
+                            <th style="width: 250px;">Cộng Thêm Lượt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>#@user.IdUser</td>
+                                <td class="text-start fw-bold">@user.HoTen</td>
+                                <td>@user.Email</td>
+                                <td>
+                                    <span class="badge bg-warning text-dark fs-6 rounded-pill px-3">
+                                        @(user.LuotQuay ?? 0) lượt
+                                    </span>
+                                </td>
+                                <td>
+                                    <form asp-action="AddSpins" method="post" class="d-flex justify-content-center gap-2">
+                                        <input type="hidden" name="idUser" value="@user.IdUser" />
+                                        <input type="number" name="spinCount" class="form-control text-center" style="width: 80px;" min="1" value="1" required />
+                                        <button type="submit" class="btn btn-success btn-sm fw-bold">
+                                            <i class="fa-solid fa-plus"></i> Cộng
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

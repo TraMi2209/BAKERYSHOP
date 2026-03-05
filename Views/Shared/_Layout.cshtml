@@ -1,0 +1,324 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Tiệm Bánh Ngọt</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: 0;
+                left: 0;
+                background-color: #dc3545;
+                transition: width 0.3s ease;
+            }
+
+            .nav-link:hover::after, .nav-link.active::after {
+                width: 100%;
+            }
+
+        #btn-back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: none;
+            z-index: 999;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+            #btn-back-to-top:hover {
+                transform: translateY(-5px);
+            }
+
+        .hover-white:hover {
+            color: #fff !important;
+        }
+
+        /* CSS NÚT MESSENGER */
+        .messenger-float-btn {
+            position: fixed;
+            bottom: 80px; /* Nằm trên nút Back-to-top */
+            right: 20px;
+            z-index: 9999;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            background-color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease-in-out;
+            width: 55px;
+            height: 55px;
+        }
+
+            .messenger-float-btn:hover {
+                transform: scale(1.1);
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm py-3">
+            <div class="container">
+                <a class="navbar-brand text-danger fs-2" asp-controller="Home" asp-action="Index" style="font-family: 'Pacifico', cursive;">
+                    <i class="fa-solid fa-cake-candles me-2"></i>Bakery Shop
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarMenu">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fw-bold text-uppercase gap-3" id="mainNav">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="SanPhams" asp-action="Index">Thực đơn</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="MiniGame" asp-action="Index">MINIGAME</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#contact">Liên hệ</a></li>
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <a href="#" class="text-dark fs-5 hover-scale"><i class="fa-solid fa-magnifying-glass"></i></a>
+
+                        <a asp-controller="GioHang" asp-action="Index" class="position-relative text-dark fs-5 hover-scale">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            <span id="lblCartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                                @(User.Identity.IsAuthenticated ? "!" : "0")
+                            </span>
+                        </a>
+
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <div class="dropdown">
+                                <a class="btn btn-outline-danger btn-sm rounded-pill dropdown-toggle fw-bold" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="fa-regular fa-user me-1"></i> @User.Identity.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2">
+                                    <li><a class="dropdown-item" asp-controller="GioHang" asp-action="Index">Giỏ hàng của tôi</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="OrderHistory">Đơn hàng của tôi</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="EditProfile">Hồ sơ cá nhân</a></li>
+                                    <li><a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">Đăng xuất</a></li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-danger btn-sm rounded-pill px-4 fw-bold shadow-sm">Đăng nhập</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div aria-live="polite" aria-atomic="true" class="position-relative">
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1050; margin-top: 80px;">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="toast show bg-success text-white" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-header bg-success text-white">
+                        <strong class="me-auto">Thông báo</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">@TempData["SuccessMessage"]</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <main role="main" class="flex-grow-1" style="margin-top: 80px;">
+        @RenderBody()
+    </main>
+
+    <button type="button" class="btn btn-danger btn-lg" id="btn-back-to-top"><i class="fas fa-arrow-up"></i></button>
+
+    <a href="https://m.me/876934865501410" target="_blank" class="messenger-float-btn" title="Chat với chúng tôi qua Messenger">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/b/be/Facebook_Messenger_logo_2020.svg" alt="Messenger" width="40" height="40">
+    </a>
+
+    <footer class="bg-dark text-light pt-5 pb-3 mt-5" id="contact">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h3 class="text-danger mb-3" style="font-family: 'Pacifico', cursive;">Bakery Shop</h3>
+                    <p class="text-secondary small">Chúng tôi mang đến những chiếc bánh ngọt ngào nhất.</p>
+                    <div class="d-flex gap-3 fs-5 mt-3">
+                        <a href="#" class="text-light transition-hover"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="#" class="text-light transition-hover"><i class="fa-brands fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="fw-bold mb-3 text-uppercase">Liên kết</h5>
+                    <ul class="list-unstyled small text-secondary">
+                        <li class="mb-2"><a href="#" class="text-decoration-none text-secondary hover-white">Chính sách bảo mật</a></li>
+                        <li class="mb-2"><a href="#" class="text-decoration-none text-secondary hover-white">Hướng dẫn mua hàng</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="fw-bold mb-3 text-uppercase">Liên hệ</h5>
+                    <ul class="list-unstyled small text-secondary">
+                        <li class="mb-2"><i class="fa-solid fa-location-dot me-2 text-danger"></i> 123 Đường Bánh Ngọt, TP.HCM</li>
+                        <li class="mb-2"><i class="fa-solid fa-phone me-2 text-danger"></i> 0909 123 456</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-secondary mt-4">
+            <div class="text-center small text-secondary">&copy; 2026 Bakery Shop. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // 1. Back To Top
+        let mybutton = document.getElementById("btn-back-to-top");
+        window.onscroll = function () {
+            if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) mybutton.style.display = "block";
+            else mybutton.style.display = "none";
+
+            // Navbar scroll effect
+            const navbar = document.querySelector('.navbar');
+            if (navbar) {
+                if (window.scrollY > 80) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            }
+        };
+        mybutton.addEventListener("click", () => { document.body.scrollTop = 0; document.documentElement.scrollTop = 0; });
+
+        // 2. Active Menu
+        document.addEventListener("DOMContentLoaded", function() {
+            const currentLocation = location.pathname;
+            document.querySelectorAll('#mainNav .nav-link').forEach(item => {
+                if(item.getAttribute('href') && currentLocation.includes(item.getAttribute('href'))) {
+                    document.querySelector('.nav-link.active')?.classList.remove('active');
+                    item.classList.add('active'); item.classList.add('text-danger');
+                }
+            });
+
+            // 3. Scroll Reveal Animation (IntersectionObserver)
+            const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .product-card-stagger');
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+
+            revealElements.forEach(el => revealObserver.observe(el));
+
+            // 4. Counter Animation
+            const counterElements = document.querySelectorAll('.counter-number[data-target]');
+            const counterObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const el = entry.target;
+                        const target = parseInt(el.getAttribute('data-target'));
+                        const duration = 2000; // 2 seconds
+                        const step = target / (duration / 16);
+                        let current = 0;
+
+                        const updateCounter = () => {
+                            current += step;
+                            if (current < target) {
+                                el.textContent = Math.ceil(current) + (target >= 100 ? '+' : '');
+                                requestAnimationFrame(updateCounter);
+                            } else {
+                                el.textContent = target + (target >= 100 ? '+' : '+');
+                            }
+                        };
+                        updateCounter();
+                        counterObserver.unobserve(el);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            counterElements.forEach(el => counterObserver.observe(el));
+        });
+
+        // 5. Toasts
+        var toastElList = [].slice.call(document.querySelectorAll('.toast'))
+        var toastList = toastElList.map(function (toastEl) { return new bootstrap.Toast(toastEl, { delay: 3000 }) })
+
+        // ===========================================
+        // 6. SCRIPT THÊM VÀO GIỎ HÀNG (AJAX)
+        // ===========================================
+        function addToCart(id) {
+            $.ajax({
+                url: '/GioHang/AddToCart',
+                type: 'POST',
+                data: { idSp: id, soLuong: 1 },
+                success: function (res) {
+                    if (res.success) {
+                        $('#lblCartCount').text(res.count);
+
+                        const Toast = Swal.mixin({
+                            toast: true, position: 'top-end', showConfirmButton: false, timer: 3000,
+                            timerProgressBar: true,
+                            didOpen: (toast) => {
+                                toast.onmouseenter = Swal.stopTimer; toast.onmouseleave = Swal.resumeTimer;
+                            }
+                        });
+                        Toast.fire({ icon: 'success', title: 'Đã thêm vào giỏ hàng!' });
+                    } else {
+                        if(res.message.includes("đăng nhập")) {
+                            Swal.fire({
+                                title: 'Bạn chưa đăng nhập',
+                                text: "Vui lòng đăng nhập để mua hàng!",
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonColor: '#dc3545',
+                                cancelButtonColor: '#6c757d',
+                                confirmButtonText: 'Đăng nhập ngay'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    window.location.href = "/Account/Login?returnUrl=" + window.location.pathname;
+                                }
+                            })
+                        } else {
+                            Swal.fire('Lỗi', res.message, 'error');
+                        }
+                    }
+                },
+                error: function () { Swal.fire('Lỗi', 'Không thể kết nối tới máy chủ', 'error'); }
+            });
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
