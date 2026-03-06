@@ -52,9 +52,12 @@
                             {
                                 <span class="badge bg-secondary">Hết hạn</span>
                             }
+                            else if (item.TinhTrang != true)
+                            {
+                                <span class="badge bg-warning text-dark">Tắt (không hiện trên vòng quay)</span>
+                            }
                             else
                             {
-
                                 <span class="badge bg-success">Đang áp dụng</span>
                             }
                         </td>

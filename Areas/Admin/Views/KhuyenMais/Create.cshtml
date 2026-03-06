@@ -22,8 +22,9 @@
 
             <div class="row">
                 <div class="col-md-4 mb-3">
-                    <label class="form-label fw-bold">Mã Khuyến Mãi</label>
-                    <input asp-for="MaKm" class="form-control text-uppercase" placeholder="VD: SALE2/9" />
+                    <label class="form-label fw-bold">Mã Khuyến Mãi <span class="text-danger">*</span></label>
+                    <input asp-for="MaKm" class="form-control text-uppercase" placeholder="VD: SALE29" required />
+                    <span asp-validation-for="MaKm" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-8 mb-3">
@@ -41,32 +42,31 @@
 
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-bold">Mức giảm <span class="text-danger">*</span></label>
-                    <input asp-for="GiaTri" class="form-control" type="number" min="0" required placeholder="Nhập: 10 (nếu là %) hoặc 50000 (nếu là VNĐ)" />
+                    <input asp-for="GiaTri" class="form-control" type="number" min="0" required
+                           placeholder="Nhập: 10 (nếu là %) hoặc 50000 (nếu là VNĐ)" />
                 </div>
 
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-bold">Ngày bắt đầu</label>
                     <input asp-for="NgayBatDau" class="form-control" type="date" />
                 </div>
+
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-bold">Ngày kết thúc</label>
                     <input asp-for="NgayKetThuc" class="form-control" type="date" />
-                </div>
-
-                <div class="col-md-6 mb-3">
-                    <label class="form-label fw-bold">Trạng thái hiển thị trên Vòng Quay</label>
-                    <div class="form-check form-switch mt-2">
-                        <input type="hidden" name="TinhTrang" value="false" />
-                        <input type="checkbox" name="TinhTrang" value="true" class="form-check-input" role="switch"
-                               id="TinhTrang" @(Model != null && Model.TinhTrang == true || Model == null ? "checked" : "") />
-                        <label class="form-check-label" for="TinhTrang">Hiển thị trên MiniGame</label>
-                    </div>
-                    <small class="text-muted">Bật để mã khuyến mãi tự động xuất hiện trong vòng quay may mắn.</small>
+                    <small class="text-muted">Để trống nếu không có ngày hết hạn (vĩnh viễn).</small>
                 </div>
             </div>
 
+            <div class="alert alert-info py-2 mb-3">
+                <i class="fa-solid fa-circle-info me-2"></i>
+                Khuyến mãi sẽ <strong>tự động xuất hiện</strong> trên Vòng Quay MiniGame ngay sau khi lưu.
+            </div>
+
             <div class="mt-3 border-top pt-3">
-                <button type="submit" class="btn btn-primary px-4 fw-bold"><i class="fa-solid fa-save me-1"></i> Lưu lại</button>
+                <button type="submit" class="btn btn-primary px-4 fw-bold">
+                    <i class="fa-solid fa-save me-1"></i> Lưu lại
+                </button>
                 <a asp-action="Index" class="btn btn-secondary ms-2">Trở về</a>
             </div>
         </form>

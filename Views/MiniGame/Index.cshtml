@@ -1,30 +1,42 @@
 ﻿@{
-    ViewData["Title"] = "Vòng Quay Ngọt Ngào";
+    ViewData["Title"] = "Vòng Quay May Mắn";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 
 <style>
-    /* Nền chủ đề bánh ngọt (Cam, Hồng pastel, Vàng nhạt) */
-    .game-section {
-        background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 50%, #ffdab9 100%);
-        border-radius: 25px;
-        box-shadow: 0 15px 35px rgba(255, 105, 180, 0.15);
-        padding: 40px;
-        border: 3px dashed #ffb6c1;
+    .minigame-hero {
+        background: linear-gradient(135deg, #fff0f5 0%, #fce4ec 50%, #fff9c4 100%);
+        padding: 50px 0;
+        font-family: 'Nunito', sans-serif;
     }
 
-    /* Box chứa vòng quay */
+    .page-title {
+        font-weight: 900;
+        font-size: 2.5rem;
+        background: linear-gradient(90deg, #e91e8c, #ff6b35);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-transform: uppercase;
+    }
+
     .wheel-wrapper {
         position: relative;
-        width: 400px;
-        height: 400px;
+        width: 420px;
+        height: 420px;
         margin: 0 auto;
+        filter: drop-shadow(0 10px 30px rgba(255,20,147,0.3));
     }
 
-    /* Mũi tên chỉ (Giả lập hình dáng Spatula/Dao phết kem bằng CSS) */
-    .pointer {
+    #wheelCanvas {
+        border-radius: 50%;
+        border: 10px solid #fff;
+        box-shadow: 0 0 0 4px #ffb6c1;
+    }
+
+    .wheel-pointer {
         position: absolute;
         top: 50%;
         right: -30px;
@@ -33,138 +45,89 @@
         height: 0;
         border-top: 25px solid transparent;
         border-bottom: 25px solid transparent;
-        border-right: 50px solid #ff1493; /* Màu hồng đậm */
+        border-right: 50px solid #e91e8c;
         z-index: 10;
-        filter: drop-shadow(-3px 3px 4px rgba(0,0,0,0.3));
-    }
-        /* Chấm tròn giữa mũi tên cho giống đinh tán */
-        .pointer::after {
-            content: '';
-            position: absolute;
-            top: -6px;
-            right: -40px;
-            width: 12px;
-            height: 12px;
-            background: white;
-            border-radius: 50%;
-        }
-
-    /* Style cho khung Canvas vẽ vòng quay */
-    #wheelCanvas {
-        border-radius: 50%;
-        box-shadow: 0 0 20px rgba(0,0,0,0.1), inset 0 0 20px rgba(255,255,255,0.5);
-        border: 8px solid #fff;
-        background-color: #fff;
+        filter: drop-shadow(-2px 2px 4px rgba(0,0,0,0.3));
     }
 
-    /* Nút bấm quay mang phong cách kẹo ngọt */
     .btn-spin {
-        background: linear-gradient(to right, #ff7e5f, #feb47b);
+        background: linear-gradient(135deg, #e91e8c, #ff6b35);
         color: white;
-        font-size: 22px;
-        font-weight: 800;
+        font-weight: 900;
+        font-size: 1.2rem;
         padding: 15px 50px;
         border: none;
         border-radius: 50px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 8px 20px rgba(255, 126, 95, 0.4);
-        text-transform: uppercase;
-        letter-spacing: 1px;
+        margin-top: 30px;
+        transition: 0.3s;
+        box-shadow: 0 8px 20px rgba(233,30,140,0.4);
     }
 
-        .btn-spin:hover {
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 12px 25px rgba(255, 126, 95, 0.6);
+        .btn-spin:hover:not(:disabled) {
+            transform: scale(1.05);
         }
 
         .btn-spin:disabled {
-            background: #d3d3d3;
-            color: #888;
+            background: gray;
             cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
         }
-
-    /* Box hiển thị thông tin bên phải */
-    .info-box {
-        background: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(10px);
-        border-radius: 15px;
-        padding: 25px;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-        border: 2px solid #fff;
-    }
 </style>
 
-<div class="container my-5">
-    <div class="game-section">
+<div class="minigame-hero">
+    <div class="container">
         <div class="text-center mb-5">
-            <h1 class="text-danger fw-bold text-uppercase display-5" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.1);">
-                🍭 Vòng Quay Ngọt Ngào 🍰
-            </h1>
-            <p class="text-dark fs-5">Điểm danh mỗi ngày hoặc mua bánh trên 100k để nhận lượt săn Voucher xịn!</p>
+            <h1 class="page-title">Vòng Quay Ngọt Ngào</h1>
+            <p class="text-muted fs-5">Điểm danh để nhận lượt quay - 100% Trúng Thưởng!</p>
         </div>
 
-        <div class="row align-items-center">
-            <div class="col-lg-7 text-center mb-5 mb-lg-0 pb-4 pb-lg-0 border-end border-white border-3">
-                <div class="wheel-wrapper mb-5">
-                    <div class="pointer"></div>
-                    <canvas id="wheelCanvas" width="400" height="400"></canvas>
+        <div class="row align-items-start justify-content-center">
+            <div class="col-lg-6 text-center">
+                <div class="wheel-wrapper">
+                    <div class="wheel-pointer"></div>
+                    <canvas id="wheelCanvas" width="420" height="420"></canvas>
                 </div>
-                <button id="btnSpin" class="btn-spin">
-                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Trổ Tài Nhào Bột
-                </button>
+                <button id="btnSpin" class="btn-spin">QUAY NGAY</button>
             </div>
 
-            <div class="col-lg-5 px-lg-4">
-
-                <div class="info-box mb-4 text-center border-danger border-2">
-                    <h5 class="fw-bold text-muted mb-2">Số lượt quay hiện tại</h5>
-                    <div class="display-3 fw-bold text-danger mb-3" id="spinCountDisplay">
-                        @ViewBag.LuotQuay
+            <div class="col-lg-5">
+                <div class="card shadow-sm border-0 rounded-4 mb-4" style="background: rgba(255,255,255,0.9);">
+                    <div class="card-body text-center p-4">
+                        <h5 class="text-uppercase text-secondary fw-bold">Lượt quay của bạn</h5>
+                        <h1 class="display-3 fw-bold text-danger" id="spinCountDisplay">@ViewBag.LuotQuay</h1>
+                        <button id="btnDiemDanh" class="btn btn-warning text-white fw-bold rounded-pill px-4 mt-2">
+                            Điểm Danh Nhận Lượt
+                        </button>
                     </div>
-                    <button id="btnDiemDanh" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark w-100 shadow-sm hover-lift">
-                        <i class="fa-solid fa-calendar-check me-2"></i> Nhận lượt Điểm Danh
-                    </button>
                 </div>
 
-                <div class="info-box">
-                    <h5 class="fw-bold text-primary mb-3">
-                        <i class="fa-solid fa-gift me-2 text-danger"></i> Túi quà của tôi
-                    </h5>
-                    <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
-                        <table class="table table-hover table-sm align-middle text-center mb-0">
-                            <thead class="table-light sticky-top">
-                                <tr>
-                                    <th>Ngày</th>
-                                    <th class="text-start">Phần thưởng</th>
-                                    <th>Mã Code</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @if (ViewBag.MyHistory != null)
-                                {
-                                    foreach (var item in ViewBag.MyHistory)
+                <div class="card shadow-sm border-0 rounded-4" style="background: rgba(255,255,255,0.9);">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold text-danger mb-3">Túi quà của tôi</h5>
+                        <div style="max-height: 250px; overflow-y: auto;">
+                            <table class="table table-hover align-middle">
+                                <tbody>
+                                    @if (ViewBag.MyHistory != null && ViewBag.MyHistory.Count > 0)
+                                    {
+                                        foreach (var item in ViewBag.MyHistory)
+                                        {
+                                            <tr>
+                                                <td class="text-muted small">@item.NgayQuay.ToString("dd/MM/yyyy HH:mm")</td>
+                                                <td class="fw-bold text-danger">@item.IdKmNavigation?.ChiTiet</td>
+                                                <td><span class="badge bg-success">@item.IdKmNavigation?.MaKm</span></td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
                                     {
                                         <tr>
-                                            <td class="text-muted small">@item.NgayQuay.ToString("dd/MM")</td>
-                                            <td class="text-start fw-bold text-danger">@item.IdKmNavigation?.ChiTiet</td>
-                                            <td><span class="badge bg-success py-2">@item.IdKmNavigation?.MaKm</span></td>
+                                            <td colspan="3" class="text-center text-muted">Chưa có phần thưởng nào.</td>
                                         </tr>
                                     }
-                                }
-                                @if (ViewBag.MyHistory == null || ViewBag.MyHistory.Count == 0)
-                                {
-                                    <tr>
-                                        <td colspan="3" class="text-muted py-4">Bạn chưa quay trúng món quà nào.</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
@@ -172,144 +135,136 @@
 
 @section Scripts {
     <script>
-        // 1. CHUẨN BỊ DỮ LIỆU
-        // Parse dữ liệu từ C# sang JavaScript an toàn
-        const prizes = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Prizes, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
-        const canvas = document.getElementById("wheelCanvas");
-        const ctx = canvas.getContext("2d");
+        // Lấy mảng phần thưởng từ C# truyền xuống
+        const prizes = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                    ViewBag.Prizes,
+                    new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }
+            ));
 
-        const numSlices = prizes.length;
-        const sliceAngle = (2 * Math.PI) / numSlices;
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const NUM = prizes.length;
+    const ANGLE = (2 * Math.PI) / NUM;
 
-        // 2. HÀM VẼ LÁT BÁNH KEM
+        // Bảng màu kẹo ngọt tự động lặp lại
+        const COLORS = ["#ffb3c6", "#ffd6a5", "#fdffb6", "#caffbf", "#a0c4ff", "#bdb2ff", "#ffc6ff"];
+
+        // Hàm vẽ vòng quay động dựa trên số lượng phần thưởng
         function drawWheel() {
-            const center = canvas.width / 2;
+            if(NUM === 0) return;
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const r = cx - 5;
+
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            for (let i = 0; i < numSlices; i++) {
+            for (let i = 0; i < NUM; i++) {
+                const startA = i * ANGLE;
+                const endA = startA + ANGLE;
+
+                // Vẽ từng ô
                 ctx.beginPath();
-                ctx.moveTo(center, center);
-                ctx.arc(center, center, center, i * sliceAngle, (i + 1) * sliceAngle);
-
-                // Tô màu theo chủ đề bánh ngọt
-                if (prizes[i].label.includes("Chúc bạn may mắn")) {
-                    ctx.fillStyle = "#f5f5f5"; // Bánh nhạt vị (Ô trượt)
-                } else {
-                    // Màu xen kẽ: Dâu tây (Hồng) - Vani (Vàng nhạt) - Cam
-                    const colors = ["#ffb6c1", "#ffebcd", "#ffd700"];
-                    ctx.fillStyle = colors[i % colors.length];
-                }
-
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, startA, endA);
+                ctx.fillStyle = COLORS[i % COLORS.length];
                 ctx.fill();
                 ctx.lineWidth = 2;
-                ctx.strokeStyle = "#fff"; // Viền kem trắng
+                ctx.strokeStyle = "#fff";
                 ctx.stroke();
 
-                // Vẽ chữ lên lát bánh
+                // Vẽ chữ
                 ctx.save();
-                ctx.translate(center, center);
-                ctx.rotate(i * sliceAngle + sliceAngle / 2);
+                ctx.translate(cx, cy);
+                ctx.rotate(startA + ANGLE / 2);
                 ctx.textAlign = "right";
 
-                ctx.fillStyle = prizes[i].label.includes("Chúc bạn may mắn") ? "#aaa" : "#d35400";
-                ctx.font = "bold 15px Nunito, Arial, sans-serif";
+                ctx.fillStyle = "#c62828";
+                ctx.font = `bold ${NUM > 8 ? 12 : 14}px Nunito`;
 
-                // Cắt chữ nếu dài quá
-                let text = prizes[i].label.length > 22 ? prizes[i].label.substring(0, 22) + "..." : prizes[i].label;
-                ctx.fillText(text, center - 30, 5);
+                // Lấy cột CHI TIẾT để hiển thị
+                let detailText = prizes[i].label;
+
+                // Nếu độ dài "Chi tiết" quá dài thì cắt bớt thêm "..." để không bị tràn vòng quay
+                if(detailText.length > 20) {
+                    detailText = detailText.substring(0, 20) + "...";
+                }
+
+                // In cột Chi tiết lên vòng quay, ẩn hoàn toàn Code (MaKm)
+                ctx.fillText(detailText, r - 25, 5);
+
                 ctx.restore();
             }
 
-            // Vẽ cục kem chóp ở giữa vòng quay
+            // Vẽ tâm vòng quay
             ctx.beginPath();
-            ctx.arc(center, center, 20, 0, 2 * Math.PI);
+            ctx.arc(cx, cy, 20, 0, 2 * Math.PI);
             ctx.fillStyle = "#fff";
             ctx.fill();
             ctx.lineWidth = 4;
-            ctx.strokeStyle = "#ff1493";
+            ctx.strokeStyle = "#e91e8c";
             ctx.stroke();
         }
 
-        drawWheel(); // Gọi vẽ lần đầu
+        drawWheel();
 
-        // 3. LOGIC ĐIỂM DANH
-        document.getElementById("btnDiemDanh").addEventListener("click", function() {
-            $.post('/MiniGame/DiemDanh', function(res) {
+        // Xử lý nút Điểm Danh
+        document.getElementById("btnDiemDanh").addEventListener("click", () => {
+            $.post('/MiniGame/DiemDanh', res => {
                 if (res.success) {
-                    Swal.fire({
-                        title: "Thành công!",
-                        text: res.message,
-                        icon: "success",
-                        confirmButtonColor: "#ff7e5f"
-                    }).then(() => location.reload()); // Load lại trang để cập nhật UI
+                    Swal.fire({ title: "Thành công!", text: res.message, icon: "success" })
+                        .then(() => location.reload());
                 } else {
-                    Swal.fire("Chưa đến lúc", res.message, "warning");
+                    Swal.fire({ title: "Thông báo", text: res.message, icon: "info" });
                 }
             });
         });
 
-        // 4. LOGIC QUAY THƯỞNG VÀ HIỆU ỨNG
-        let currentRotation = 0;
-        let isSpinning = false;
-        const btnSpin = document.getElementById("btnSpin");
+        // Xử lý logic quay và Animation
+        let currentRot = 0;
+        let spinning = false;
 
-        btnSpin.addEventListener("click", function() {
-            if (isSpinning) return;
+        document.getElementById("btnSpin").addEventListener("click", () => {
+            if (spinning || NUM === 0) return;
 
-            $.post('/MiniGame/QuayThuong', function(res) {
+            $.post('/MiniGame/QuayThuong', res => {
                 if (!res.success) {
-                    Swal.fire("Oops!", res.message, "error");
+                    Swal.fire("Lỗi!", res.message, "error");
                     return;
                 }
 
-                isSpinning = true;
-                btnSpin.disabled = true;
-                document.getElementById("spinCountDisplay").innerText = "0";
+                spinning = true;
+                document.getElementById("btnSpin").disabled = true;
+                let countEl = document.getElementById("spinCountDisplay");
+                countEl.innerText = Math.max(0, parseInt(countEl.innerText) - 1);
 
-                // Tìm vị trí của phần thưởng trả về
-                let possibleIndices = [];
-                for(let i = 0; i < numSlices; i++) {
-                    if(prizes[i].label === res.resultLabel && prizes[i].code === res.resultCode) {
-                        possibleIndices.push(i);
-                    }
-                }
-                let winningIndex = possibleIndices[Math.floor(Math.random() * possibleIndices.length)];
+                // Tìm vị trí ô vừa trúng trong mảng JS (dựa vào resultCode / code được trả về ngầm từ server)
+                let idx = prizes.findIndex(p => p.code === res.resultCode);
+                if (idx === -1) idx = 0;
 
-                // Tính góc xoay mục tiêu về mũi tên bên phải (Góc 0)
-                let targetDegree = 360 - (winningIndex * (360 / numSlices)) - ((360 / numSlices) / 2);
-                let totalRotation = currentRotation + (360 * 10) + targetDegree - (currentRotation % 360);
-                currentRotation = totalRotation;
+                // Tính toán góc quay chính xác để mũi tên chỉ vào ô trúng thưởng
+                const sliceDeg = 360 / NUM;
+                const targetDeg = 360 - (idx * sliceDeg) - (sliceDeg / 2);
 
-                // Cài đặt hiệu ứng xoay (5 giây, chậm dần ở cuối)
+                // Quay thêm 8 vòng (360 * 8) cho đẹp mắt
+                const totalRot = currentRot + (360 * 8) + targetDeg - (currentRot % 360);
+                currentRot = totalRot;
+
                 canvas.style.transition = "transform 5s cubic-bezier(0.1, 0, 0.1, 1)";
-                canvas.style.transform = `rotate(${currentRotation}deg)`;
+                canvas.style.transform = `rotate(${currentRot}deg)`;
 
-                // Chờ xoay xong hiện kết quả
+                // Đợi hết animation (5s) thì hiện thông báo quà thật KÈM MÃ CODE
                 setTimeout(() => {
-                    isSpinning = false;
-                    btnSpin.disabled = false;
+                    spinning = false;
+                    document.getElementById("btnSpin").disabled = false;
 
-                    if (res.resultCode === "") {
-                        // Trượt
-                        Swal.fire({
-                            title: "Bánh mập quá!",
-                            text: "Quay chậm lại rồi, ngày mai ghé tiệm lấy lượt quay tiếp nhé!",
-                            icon: "info",
-                            confirmButtonColor: "#bdc3c7"
-                        });
-                    } else {
-                        // Trúng
-                        Swal.fire({
-                            title: "🎉 CHÚC MỪNG BẠN 🎉",
-                            html: `Bạn đã quay trúng:<br><strong class='fs-4 text-danger'>${res.resultLabel}</strong><br><br>Mã Voucher của bạn là:<br><strong class='fs-1 text-success border border-success border-2 p-2 rounded d-inline-block mt-2 bg-light' style='letter-spacing: 2px;'>${res.resultCode}</strong><br><br><small class='text-muted'>Mã đã được cất vào Túi quà của bạn!</small>`,
-                            icon: "success",
-                            confirmButtonColor: "#ff7e5f",
-                            confirmButtonText: "Tuyệt vời"
-                        }).then(() => {
-                            location.reload(); // Cập nhật lại lịch sử quay
-                        });
-                    }
-                }, 5000); // Khớp với 5s của animation
+                    Swal.fire({
+                        title: "🎉 Chúc mừng bạn! 🎉",
+                        html: `Bạn đã quay trúng: <strong class="text-danger">${res.resultLabel}</strong><br><br>
+                               Mã Code của bạn là: <strong class="fs-2 text-success">${res.resultCode}</strong>`,
+                        icon: "success",
+                        confirmButtonText: "Nhận quà ngay!"
+                    }).then(() => location.reload()); // Reload để cập nhật giỏ quà
+                }, 5200);
             });
         });
     </script>

@@ -39,7 +39,7 @@ namespace WebBanDoNgotV3.Areas.Admin.Controllers
         public IActionResult Create()
         {
             LoadDropdowns();
-            return View(new SanPham { TinhTrang = true, SoLuongTon = 100, DonVi = "Cái" });
+            return View(new SanPham { TinhTrang = true, SoLuongTon = 0, DonVi = "Cái" });
         }
 
         [HttpPost]
@@ -61,7 +61,7 @@ namespace WebBanDoNgotV3.Areas.Admin.Controllers
                     sanPham.NgayTao = DateTime.Now;
                     sanPham.SoLanMua = 0;
                     sanPham.DonVi = string.IsNullOrWhiteSpace(sanPham.DonVi) ? "Cái" : sanPham.DonVi;
-                    sanPham.SoLuongTon = sanPham.SoLuongTon ?? 0;
+                    sanPham.SoLuongTon = 0; // Mặc định = 0, chỉ tăng qua Nhập hàng
 
                     // Lưu ảnh chính
                     if (AnhSpFile != null && AnhSpFile.Length > 0)
@@ -147,7 +147,7 @@ namespace WebBanDoNgotV3.Areas.Admin.Controllers
                     spDb.IdNcc = sanPham.IdNcc;
                     spDb.MoTa = sanPham.MoTa;
                     spDb.TinhTrang = sanPham.TinhTrang;
-                    spDb.SoLuongTon = sanPham.SoLuongTon ?? spDb.SoLuongTon;
+                    // SoLuongTon: KHÔNG cho sửa trực tiếp, chỉ thay đổi qua Nhập hàng (PhieuNhap)
                     spDb.DonVi = string.IsNullOrWhiteSpace(sanPham.DonVi) ? spDb.DonVi : sanPham.DonVi;
 
                     // Cập nhật ảnh chính

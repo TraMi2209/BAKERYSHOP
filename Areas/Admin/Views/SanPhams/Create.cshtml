@@ -29,7 +29,8 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="fw-bold">Tồn kho</label>
-                                <input asp-for="SoLuongTon" class="form-control" type="number" required />
+                                <input type="text" class="form-control bg-light" value="0 (Mặc định)" readonly disabled />
+                                <small class="text-muted"><i class="fa-solid fa-circle-info me-1"></i>Thêm tồn kho qua <a asp-area="Admin" asp-controller="PhieuNhaps" asp-action="Create">Nhập hàng</a></small>
                             </div>
                             <div class="col-md-4">
                                 <label class="fw-bold">Đơn vị (Cái, Hộp)</label>

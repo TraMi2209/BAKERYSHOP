@@ -19,7 +19,6 @@ namespace WebBanDoNgotV3.Areas.Admin.Controllers
         // GET: Admin/KhuyenMais
         public async Task<IActionResult> Index()
         {
-            // Sắp xếp ngày kết thúc gần nhất lên đầu
             return View(await _context.KhuyenMais.OrderByDescending(k => k.NgayKetThuc).ToListAsync());
         }
 
@@ -34,11 +33,14 @@ namespace WebBanDoNgotV3.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(KhuyenMai khuyenMai)
         {
+            // Xóa lỗi validation của TinhTrang vì ta sẽ set cứng
+            ModelState.Remove("TinhTrang");
+
             if (ModelState.IsValid)
             {
-                // Mặc định bật trạng thái để khuyến mãi tự động hiển thị trên vòng quay MiniGame
-                if (khuyenMai.TinhTrang == null)
-                    khuyenMai.TinhTrang = true;
+                // LUÔN bật TinhTrang = true khi tạo mới
+                // Khuyến mãi mới sẽ tự động xuất hiện trên vòng quay MiniGame
+                khuyenMai.TinhTrang = true;
 
                 _context.Add(khuyenMai);
                 await _context.SaveChangesAsync();
@@ -51,11 +53,8 @@ namespace WebBanDoNgotV3.Areas.Admin.Controllers
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
-
             var khuyenMai = await _context.KhuyenMais.FindAsync(id);
             if (khuyenMai == null) return NotFound();
-
-            // Dùng chung giao diện Create để sửa
             return View("Create", khuyenMai);
         }
 
@@ -66,8 +65,14 @@ namespace WebBanDoNgotV3.Areas.Admin.Controllers
         {
             if (id != khuyenMai.IdKm) return NotFound();
 
+            // Xóa lỗi validation của TinhTrang vì ta sẽ set cứng
+            ModelState.Remove("TinhTrang");
+
             if (ModelState.IsValid)
             {
+                // Luôn set TinhTrang = true khi Edit để fix data cũ bị lưu sai
+                khuyenMai.TinhTrang = true;
+
                 _context.Update(khuyenMai);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));

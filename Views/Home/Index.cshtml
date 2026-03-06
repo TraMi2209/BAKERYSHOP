@@ -182,7 +182,16 @@
 
                             @if (item.IdKmNavigation != null && item.IdKmNavigation.GiaTri > 0)
                             {
-                                <span class="badge bg-dark position-absolute top-0 start-0 m-3 rounded-0 px-3 py-2">-@item.IdKmNavigation.GiaTri%</span>
+                                var giaGocBadge = item.GiaBan ?? 0;
+                                var giamBadge = item.IdKmNavigation.GiaTri ?? 0;
+                                if (item.IdKmNavigation.LoaiKm) // LoaiKm=true → Giảm theo số tiền
+                                {
+                                    <span class="badge bg-dark position-absolute top-0 start-0 m-3 rounded-0 px-3 py-2">-@giamBadge.ToString("#,##0")đ</span>
+                                }
+                                else // LoaiKm=false → Giảm theo %
+                                {
+                                    <span class="badge bg-dark position-absolute top-0 start-0 m-3 rounded-0 px-3 py-2">-@giamBadge%</span>
+                                }
                             }
                         </div>
 
@@ -196,7 +205,15 @@
                                 {
                                     var giaGoc = item.GiaBan ?? 0;
                                     var giam = item.IdKmNavigation.GiaTri ?? 0;
-                                    var giaMoi = giaGoc * (100 - giam) / 100;
+                                    decimal giaMoi;
+                                    if (item.IdKmNavigation.LoaiKm) // LoaiKm=true → Giảm theo số tiền
+                                    {
+                                        giaMoi = Math.Max(giaGoc - giam, 0);
+                                    }
+                                    else // LoaiKm=false → Giảm theo %
+                                    {
+                                        giaMoi = giaGoc * (100 - giam) / 100;
+                                    }
                                     <span class="text-danger fw-bold">@giaMoi.ToString("#,##0") đ</span>
                                     <span class="text-muted text-decoration-line-through small ms-2">@giaGoc.ToString("#,##0") đ</span>
                                 }
