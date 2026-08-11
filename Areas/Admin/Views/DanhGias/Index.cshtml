@@ -1,0 +1,217 @@
+@model IEnumerable<WebBanDoNgotV3.Models.DanhGia>
+
+@{
+    ViewData["Title"] = "Quản lý Đánh giá";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    var totalReviews = Model.Count();
+    var negCount     = Model.Count(d => d.PhanLoaiAi != null && d.PhanLoaiAi.Contains("Tiêu cực"));
+    var posCount     = Model.Count(d => d.PhanLoaiAi != null && d.PhanLoaiAi.Contains("Tích cực"));
+    var neutCount    = totalReviews - negCount - posCount;
+}
+
+    @* Page header + stat pills *@
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <h5 class="mb-0" style="color:#dde1f0;">
+            <i class="fa-solid fa-comments" style="color:#a78bfa;"></i>
+            Quản lý Đánh giá Khách hàng
+        </h5>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="px-3 py-2 rounded-3 text-center" style="background:rgba(124,111,247,0.15);">
+                <span class="fw-bold" style="color:#c4b5fd;">@totalReviews</span>
+                <span class="ms-1" style="font-size:.78rem; color:#7b82a3;">Tổng</span>
+            </span>
+            <span class="px-3 py-2 rounded-3 text-center" style="background:rgba(34,197,94,0.12);">
+                <span class="fw-bold" style="color:#86efac;">@posCount</span>
+                <span class="ms-1" style="font-size:.78rem; color:#7b82a3;">Tích cực</span>
+            </span>
+            <span class="px-3 py-2 rounded-3 text-center" style="background:rgba(248,42,93,0.13);">
+                <span class="fw-bold" style="color:#fca5b3;">@negCount</span>
+                <span class="ms-1" style="font-size:.78rem; color:#7b82a3;">Tiêu cực 🚨</span>
+            </span>
+            <span class="px-3 py-2 rounded-3 text-center" style="background:rgba(245,158,11,0.12);">
+                <span class="fw-bold" style="color:#fde68a;">@neutCount</span>
+                <span class="ms-1" style="font-size:.78rem; color:#7b82a3;">Trung lập</span>
+            </span>
+        </div>
+    </div>
+
+    @* AI Alert *@
+    @if (negCount > 0)
+    {
+        <div class="alert d-flex align-items-start gap-3 mb-4" role="alert"
+             style="background:rgba(248,42,93,0.10); border:1px solid rgba(248,42,93,0.28); border-radius:12px;">
+            <i class="fa-solid fa-robot fa-lg mt-1" style="color:#f87171;"></i>
+            <div>
+                <strong style="color:#fca5b3;">Cảnh báo AI:</strong>
+                <span style="color:#dde1f0;">
+                    Phát hiện <strong style="color:#f87171;">@negCount đánh giá 🔴 Tiêu cực</strong> — đã tự động ghim lên đầu. Hãy xử lý sớm!
+                </span>
+            </div>
+        </div>
+    }
+
+    <div class="card border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 5%">ID</th>
+                            <th style="width: 15%">Khách hàng</th>
+                            <th style="width: 20%">Sản phẩm</th>
+                            <th style="width: 5%">Sao</th>
+                            <th style="width: 30%">Nội dung bình luận</th>
+                            <th style="width: 15%">Phân loại AI</th>
+                            <th style="width: 10%">Ngày gửi</th>
+                            <th style="width: 10%">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr data-ai="@(item.PhanLoaiAi ?? "")">
+                                <td>@item.IdDg</td>
+                                <td>
+                                    <strong>@item.IdUserNavigation?.HoTen</strong><br/>
+                                    <small class="text-muted">@item.IdUserNavigation?.Email</small>
+                                </td>
+                                <td>
+                                    <span class="text-primary fw-bold">@item.IdSpNavigation?.TenSp</span>
+                                    <div class="text-muted" style="font-size: 0.85rem">Mã HĐ: #@item.IdHd</div>
+                                </td>
+                                <td>
+                                    <span class="text-warning fw-bold">@item.SoSao <i class="fa-solid fa-star"></i></span>
+                                </td>
+                                <td>
+                                    <div style="max-height: 80px; overflow-y: auto;">@item.BinhLuan</div>
+                                </td>
+                                <td class="text-center font-weight-bold" style="font-size: 1.1rem;">
+                                    @Html.Raw(item.PhanLoaiAi)
+                                </td>
+                                <td>@(item.NgayDanhGia.HasValue ? item.NgayDanhGia.Value.ToString("dd/MM/yyyy HH:mm") : "")</td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-info mb-1" title="Trả lời"
+                                            data-bs-toggle="modal" data-bs-target="#replyModal-@item.IdDg">
+                                        <i class="fa-solid fa-reply"></i> Trả lời
+                                    </button>
+                                    <form asp-action="Delete" asp-route-id="@item.IdDg" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa đánh giá này?');" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger mb-1" title="Xóa đánh giá">
+                                            <i class="fa-solid fa-trash-can"></i> Xóa
+                                        </button>
+                                    </form>
+
+                                    <!-- Modal Reply -->
+                                    <div class="modal fade text-start" id="replyModal-@item.IdDg" tabindex="-1" aria-labelledby="replyModalLabel-@item.IdDg" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <form asp-action="Reply" method="post" class="reply-form" data-id="@item.IdDg">
+                                                    <input type="hidden" name="id" value="@item.IdDg" />
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="replyModalLabel-@item.IdDg">Trả lời đánh giá #@item.IdDg</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Nội dung đánh giá:</label>
+                                                            <textarea class="form-control" rows="3" readonly>@item.BinhLuan</textarea>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label for="phanHoi-@item.IdDg" class="form-label">Phản hồi của cửa hàng:</label>
+                                                            <textarea class="form-control" id="phanHoi-@item.IdDg" name="phanHoi" rows="4" required>@item.PhanHoi</textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn-secondary" data-bs-dismiss="modal" style="border-radius: 5px; padding: 5px 15px; border:none;">Đóng</button>
+                                                        <button type="submit" class="btn btn-primary">Lưu phản hồi</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const replyForms = document.querySelectorAll('.reply-form');
+
+            replyForms.forEach(form => {
+                form.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+
+                    const btnSubmit = this.querySelector('button[type="submit"]');
+                    const originalText = btnSubmit.innerHTML;
+                    const id = this.getAttribute('data-id');
+
+                    try {
+                        // Thêm trạng thái loading
+                        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang lưu...';
+                        btnSubmit.disabled = true;
+
+                        const formData = new FormData(this);
+
+                        const response = await fetch(this.action, {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        if (response.ok) {
+                            const result = await response.json();
+                            if (result.success) {
+                                // Đóng modal
+                                const modalElement = document.getElementById('replyModal-' + id);
+                                const modal = bootstrap.Modal.getInstance(modalElement);
+                                if (modal) {
+                                    modal.hide();
+                                }
+
+                                // Thông báo thành công
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Thành công!',
+                                    text: result.message,
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi',
+                                    text: result.message || 'Thao tác không thành công.'
+                                });
+                            }
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi máy chủ',
+                                text: 'Có lỗi kết nối đến Server.'
+                            });
+                        }
+                    } catch (error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi',
+                            text: 'Đã xảy ra lỗi không xác định.'
+                        });
+                    } finally {
+                        btnSubmit.innerHTML = originalText;
+                        btnSubmit.disabled = false;
+
+                        // Xóa phông nền mờ nếu có lỗi đóng modal
+                        const backdrops = document.querySelectorAll('.modal-backdrop');
+                        backdrops.forEach(backdrop => backdrop.remove());
+                    }
+                });
+            });
+        });
+    </script>
+}

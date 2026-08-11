@@ -1,0 +1,195 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.EntityFrameworkCore
+@using System.Security.Claims
+@using WebBanDoNgotV3.Models
+@using WebBanDoNgotV3.Services
+@inject IDbContextFactory<BakeryShopContext> DbFactory
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<input type="hidden" name="MaKhuyenMai" value="@appliedPromoCode" />
+
+<div class="card-body p-4">
+    <h5 class="fw-bold mb-4 text-uppercase">Tóm tắt đơn hàng</h5>
+
+    <div class="order-items mb-4" style="max-height: 300px; overflow-y: auto;">
+        @if (cartItems != null)
+        {
+            @foreach (var item in cartItems)
+            {
+                var giaGoc = item.IdSpNavigation?.GiaBan ?? 0;
+                var km = item.IdSpNavigation?.IdKmNavigation;
+                decimal giaBan = item.IdSpNavigation?.GiaSauKhuyenMai ?? 0;
+
+                var thanhTien = giaBan * item.SoLuong;
+
+                <div class="d-flex align-items-center mb-3">
+                    <div class="position-relative me-3">
+                        <img src="@(item.IdSpNavigation?.AnhSp ?? "/images/no-image.png")" class="rounded border" style="width: 65px; height: 65px; object-fit: cover;" onerror="this.src='/images/no-image.png'">
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary">
+                            @item.SoLuong
+                        </span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-0 text-dark" style="font-size: 0.9rem;">@item.IdSpNavigation?.TenSp</h6>
+                        <small class="text-danger fw-bold">@giaBan.ToString("#,##0") đ</small>
+                    </div>
+                    <div class="fw-bold text-end ms-2">
+                        @thanhTien?.ToString("#,##0") đ
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center py-3">
+                <div class="spinner-border spinner-border-sm text-danger" role="status"></div> Loading...
+            </div>
+        }
+    </div>
+
+    <div class="mb-4 border-top border-bottom py-3">
+        <label class="form-label fw-bold">Mã khuyến mãi</label>
+        <div class="input-group">
+            <input type="text" @bind="promoInput" class="form-control text-uppercase border-secondary shadow-none" placeholder="Nhập mã...">
+            <button type="button" class="btn btn-dark" @onclick="ApplyPromo">Áp dụng</button>
+        </div>
+        @if (!string.IsNullOrEmpty(promoMessage))
+        {
+            <small class="mt-1 d-block fw-bold @(promoSuccess ? "text-success" : "text-danger")">@promoMessage</small>
+        }
+    </div>
+
+    <div class="d-flex justify-content-between mb-3">
+        <span class="text-muted">Tạm tính:</span>
+        <span class="fw-bold">@originalTotal.ToString("#,##0") đ</span>
+    </div>
+
+    @if (discountValue > 0)
+    {
+        <div class="d-flex justify-content-between mb-3 text-success">
+            <span>Giảm giá mã <span class="fw-bold">@discountLabel</span>:</span>
+            <span class="fw-bold">-@discountValue.ToString("#,##0") đ</span>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between mb-3">
+        <span class="text-muted">Phí giao hàng:</span>
+        <span class="fw-bold text-success">Miễn phí</span>
+    </div>
+    <hr>
+    <div class="d-flex justify-content-between mb-4">
+        <span class="h5 fw-bold text-dark">Tổng cộng:</span>
+        <span class="h4 fw-bold text-danger">@finalTotal.ToString("#,##0") đ</span>
+    </div>
+
+    <button type="submit" class="btn btn-danger w-100 py-3 fw-bold text-uppercase rounded-pill shadow-sm">
+        ĐẶT HÀNG NGAY
+    </button>
+</div>
+
+@code {
+    private List<GioHang>? cartItems;
+    private int? userId;
+    private decimal originalTotal = 0;
+    private decimal finalTotal = 0;
+
+    private string promoInput = "";
+    private string appliedPromoCode = "";
+    private string promoMessage = "";
+    private bool promoSuccess = false;
+    private string discountLabel = "";
+    private decimal discountValue = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var userIdStr = user.FindFirst("IdUser")?.Value;
+        if (int.TryParse(userIdStr, out int id))
+        {
+            userId = id;
+            await LoadCart();
+        }
+    }
+
+    private async Task LoadCart()
+    {
+        if (userId.HasValue)
+        {
+            using var context = await DbFactory.CreateDbContextAsync();
+            cartItems = await context.GioHangs.AsNoTracking()
+                .Include(g => g.IdSpNavigation)
+                .ThenInclude(sp => sp.IdKmNavigation)
+                .Where(g => g.IdUser == userId.Value)
+                .ToListAsync();
+
+            CalculateOriginalTotal();
+        }
+    }
+
+    private void CalculateOriginalTotal()
+    {
+        originalTotal = 0;
+        if (cartItems != null)
+        {
+            foreach (var item in cartItems)
+            {
+                var giaGoc = item.IdSpNavigation?.GiaBan ?? 0;
+                var km = item.IdSpNavigation?.IdKmNavigation;
+                decimal giaBan = item.IdSpNavigation?.GiaSauKhuyenMai ?? 0;
+                originalTotal += giaBan * (item.SoLuong ?? 0);
+            }
+        }
+        finalTotal = originalTotal;
+    }
+
+    private async Task ApplyPromo()
+    {
+        if (string.IsNullOrWhiteSpace(promoInput))
+        {
+            promoMessage = "Vui lòng nhập mã!";
+            promoSuccess = false;
+            return;
+        }
+
+        using var context = await DbFactory.CreateDbContextAsync();
+        var km = await context.KhuyenMais.AsNoTracking().FirstOrDefaultAsync(k => k.MaKm == promoInput);
+        if (km == null)
+        {
+            promoMessage = "Mã khuyến mãi không tồn tại!";
+            promoSuccess = false;
+            appliedPromoCode = "";
+            discountValue = 0;
+            finalTotal = originalTotal;
+            return;
+        }
+        
+        if (km.NgayKetThuc.HasValue && km.NgayKetThuc.Value < DateTime.Now)
+        {
+            promoMessage = "Mã khuyến mãi đã hết hạn!";
+            promoSuccess = false;
+            appliedPromoCode = "";
+            discountValue = 0;
+            finalTotal = originalTotal;
+            return;
+        }
+
+        promoSuccess = true;
+        promoMessage = "Áp dụng mã thành công!";
+        appliedPromoCode = km.MaKm;
+
+        if (km.LoaiKm == true)
+        {
+            discountValue = (decimal)(km.GiaTri ?? 0);
+            discountLabel = appliedPromoCode;
+        }
+        else
+        {
+            discountValue = originalTotal * (decimal)(km.GiaTri ?? 0) / 100;
+            discountLabel = $"{appliedPromoCode} ({km.GiaTri}%)";
+        }
+
+        finalTotal = originalTotal - discountValue;
+        if (finalTotal < 0) finalTotal = 0;
+    }
+}

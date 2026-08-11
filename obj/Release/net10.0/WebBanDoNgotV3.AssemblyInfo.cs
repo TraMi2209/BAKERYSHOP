@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WebBanDoNgotV3")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+69be201b4befe488cdcee9be739601a1a4cc8467")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1b9d9b4016c10afc5fa772798e758702b7692f0d")]
 [assembly: System.Reflection.AssemblyProductAttribute("WebBanDoNgotV3")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WebBanDoNgotV3")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

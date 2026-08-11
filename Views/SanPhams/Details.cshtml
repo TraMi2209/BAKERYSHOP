@@ -1,4 +1,4 @@
-﻿@model WebBanDoNgotV3.Models.SanPham
+@model WebBanDoNgotV3.Models.SanPham
 
 @{
     ViewData["Title"] = Model.TenSp;
@@ -27,7 +27,7 @@
     if (Model.DanhGia != null && Model.DanhGia.Any())
     {
         reviewCount = Model.DanhGia.Count;
-        rating = (double)Model.DanhGia.Average(d => d.SoSao);
+        rating = (double)(Model.DanhGia.Average(d => (double?)d.SoSao) ?? 0);
     }
 }
 
@@ -102,36 +102,79 @@
                     <span class="text-muted small">(@reviewCount đánh giá)</span>
                 </div>
 
+                @{
+                    string giaHienThi = ((decimal)giaBan).ToString("#,##0") + "đ";
+                    string giaGocHienThi = ((decimal)giaGoc).ToString("#,##0") + "đ";
+                    string labelGiam = "";
+                    if (giamGia > 0 && Model.IdKmNavigation != null)
+                    {
+                        labelGiam = Model.IdKmNavigation.LoaiKm == true
+                            ? "Giảm " + ((decimal)(Model.IdKmNavigation.GiaTri ?? 0)).ToString("#,##0") + "đ"
+                            : "Giảm " + Model.IdKmNavigation.GiaTri + "%";
+                    }
+                }
                 <div class="mb-4">
                     @if (giamGia > 0)
                     {
-                        <span class="fs-2 fw-bold text-danger me-3">@giaBan.ToString("#,##0") đ</span>
-                        <span class="fs-5 text-muted text-decoration-line-through">@giaGoc.ToString("#,##0") đ</span>
-                        <span class="badge bg-danger ms-2 rounded-0">
-                            @(Model.IdKmNavigation?.LoaiKm == true ? $"-{giamGia.ToString("#,##0")}đ" : $"-{giamGia}%")
-                        </span>
+                        <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                            <span class="fs-2 fw-bold text-danger">@giaHienThi</span>
+                            <span class="fs-5 text-muted text-decoration-line-through">@giaGocHienThi</span>
+                        </div>
+                        <span class="badge bg-danger px-3 py-2 rounded-1">@labelGiam</span>
+                    }
+                    else if (giaGoc > 0)
+                    {
+                        <span class="fs-2 fw-bold" style="color: #c5a059;">@giaGocHienThi</span>
                     }
                     else
                     {
-                        <span class="fs-2 fw-bold text-gold" style="color: #c5a059;">@giaGoc.ToString("#,##0") đ</span>
+                        <span class="fs-5 text-muted fst-italic">Liên hệ để biết giá</span>
                     }
                 </div>
+
+
+
+                <p class="mb-3 fw-bold text-dark">
+                    Tình trạng: 
+                    @if (Model.SoLuongTon > 0)
+                    {
+                        <span class="text-success">Còn hàng (@Model.SoLuongTon sản phẩm)</span>
+                    }
+                    else
+                    {
+                        <span class="text-danger">Hết hàng</span>
+                    }
+                </p>
 
                 <p class="text-muted mb-4 line-clamp-3">
                     @(Model.MoTa ?? "Đang cập nhật mô tả cho chiếc bánh tuyệt vời này...")
                 </p>
 
-                <div class="d-flex gap-3 mb-4">
-                    <div class="input-group" style="width: 130px;">
-                        <button class="btn btn-outline-secondary rounded-0" type="button" onclick="changeQty(-1)">-</button>
-                        <input type="text" id="qtyInput" class="form-control text-center border-secondary shadow-none" value="1" readonly>
-                        <button class="btn btn-outline-secondary rounded-0" type="button" onclick="changeQty(1)">+</button>
-                    </div>
+                @if (Model.SoLuongTon > 0)
+                {
+                    <div class="d-flex gap-3 mb-4">
+                        <div class="input-group" style="width: 130px;">
+                            <button class="btn btn-outline-secondary rounded-0" type="button" onclick="changeQty(-1)">-</button>
+                            <input type="text" id="qtyInput" class="form-control text-center border-secondary shadow-none" value="1" readonly>
+                            <button class="btn btn-outline-secondary rounded-0" type="button" onclick="changeQty(1)">+</button>
+                        </div>
 
-                    <button onclick="addToCartDetail(@Model.IdSp)" class="btn btn-gold flex-grow-1 rounded-0 fw-bold text-uppercase text-white shadow-sm" style="background-color: #c5a059; border:none; transition: opacity 0.3s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
-                        <i class="fa-solid fa-cart-plus me-2"></i> Thêm vào giỏ
-                    </button>
-                </div>
+                        <cart-btn product-id="@Model.IdSp" 
+                            quantity-input-id="qtyInput"
+                            show-icon="true"
+                            css-class="btn btn-gold flex-grow-1 rounded-0 fw-bold text-uppercase text-white shadow-sm hover-opacity" 
+                            style="background-color: #c5a059; border:none;" 
+                            text="Thêm vào giỏ" />
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex gap-3 mb-4">
+                        <button class="btn btn-secondary flex-grow-1 rounded-0 fw-bold text-uppercase text-white shadow-sm disabled" style="border:none; cursor:not-allowed;" disabled>
+                            <i class="fa-solid fa-ban me-2"></i> Đã hết hàng
+                        </button>
+                    </div>
+                }
 
                 <ul class="list-unstyled small text-muted border-top pt-3">
                     <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Nguyên liệu tự nhiên 100%</li>
@@ -169,7 +212,7 @@
                             <i class="fa-solid fa-star text-warning fs-1 mb-3 d-block"></i>
                             <h6 class="fw-bold text-dark" style="font-family: 'Playfair Display', serif;">Bạn đã thưởng thức sản phẩm này?</h6>
                             <p class="text-muted small mb-3">Vui lòng mua hàng và đánh giá tại trang Quản lý đơn hàng sau khi nhận bánh thành công nhé!</p>
-                            @if (User.Identity.IsAuthenticated)
+                            @if (User.Identity?.IsAuthenticated == true)
                             {
                                 <a asp-controller="Account" asp-action="OrderHistory" class="btn btn-outline-dark rounded-0 px-4 btn-sm">Xem đơn hàng của tôi</a>
                             }
@@ -205,7 +248,18 @@
                                             }
                                         </div>
                                         <p class="text-muted mb-1">@dg.BinhLuan</p>
-                                        <small class="text-secondary" style="font-size: 0.75rem;">@dg.NgayDanhGia?.ToString("dd/MM/yyyy HH:mm")</small>
+                                        <small class="text-secondary d-block mb-2" style="font-size: 0.75rem;">@dg.NgayDanhGia?.ToString("dd/MM/yyyy HH:mm")</small>
+
+                                        @if (!string.IsNullOrEmpty(dg.PhanHoi))
+                                        {
+                                            <div class="mt-2 p-3 bg-light rounded border-start border-4 border-warning">
+                                                <div class="d-flex align-items-center mb-1">
+                                                    <i class="fa-solid fa-store text-warning me-2"></i>
+                                                    <span class="fw-bold" style="font-size: 0.85rem;">Phản hồi từ Cửa hàng</span>
+                                                </div>
+                                                <p class="mb-0 text-dark" style="font-size: 0.9rem; font-style: italic;">@dg.PhanHoi</p>
+                                            </div>
+                                        }
                                     </div>
                                 </div>
                             }
@@ -228,7 +282,7 @@
         <div class="mt-5 pt-4 border-top">
             <h3 class="fw-bold mb-4 text-center" style="font-family: 'Playfair Display';">Có thể bạn sẽ thích</h3>
             <div class="row g-4">
-                @foreach (var item in ViewBag.RelatedProducts as List<WebBanDoNgotV3.Models.SanPham>)
+                @foreach (var item in (ViewBag.RelatedProducts as List<WebBanDoNgotV3.Models.SanPham>) ?? new List<WebBanDoNgotV3.Models.SanPham>())
                 {
                     <div class="col-md-3 col-6">
                         <div class="product-card">
@@ -259,10 +313,23 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         // Hàm tăng giảm số lượng
+        var maxQty = @(Model.SoLuongTon ?? 0);
+        
         function changeQty(delta) {
             var input = document.getElementById('qtyInput');
             var currentVal = parseInt(input.value);
             var newVal = currentVal + delta;
+            
+            if (newVal > maxQty) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Vượt quá số lượng tồn',
+                    text: 'Sản phẩm này chỉ còn ' + maxQty + ' trong kho.',
+                    confirmButtonColor: '#c5a059'
+                });
+                return;
+            }
+            
             if (newVal >= 1) {
                 input.value = newVal;
             }

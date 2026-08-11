@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace WebBanDoNgotV3.Models;
@@ -52,4 +52,26 @@ public partial class SanPham
     public virtual ThuongHieu? IdThNavigation { get; set; }
 
     public virtual ICollection<ThuVienAnh> ThuVienAnhs { get; set; } = new List<ThuVienAnh>();
+
+    public decimal GiaSauKhuyenMai
+    {
+        get
+        {
+            var giaGoc = GiaBan ?? 0;
+            if (IdKmNavigation != null && IdKmNavigation.GiaTri > 0)
+            {
+                if (IdKmNavigation.LoaiKm == true)
+                {
+                    var giaSauGiam = giaGoc - (decimal)IdKmNavigation.GiaTri;
+                    return giaSauGiam < 0 ? 0 : giaSauGiam;
+                }
+                else
+                {
+                    var giaSauGiam = giaGoc * (100 - (decimal)IdKmNavigation.GiaTri) / 100;
+                    return giaSauGiam < 0 ? 0 : giaSauGiam;
+                }
+            }
+            return giaGoc;
+        }
+    }
 }

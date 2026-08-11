@@ -2,36 +2,52 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using WebBanDoNgotV3.Models;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace WebBanDoNgotV3.Controllers
 {
     public class HomeController : Controller
     {
         private readonly BakeryShopContext _context;
+        private readonly IMemoryCache _cache;
 
-        public HomeController(BakeryShopContext context)
+        public HomeController(BakeryShopContext context, IMemoryCache cache)
         {
             _context = context;
+            _cache = cache;
         }
 
         public async Task<IActionResult> Index()
         {
-            // 1. Lấy sản phẩm hiển thị ở mục "Best Seller" (hoặc mới nhất)
-            var sanPhams = await _context.SanPhams
-                .Include(s => s.IdLoaiSpNavigation)
-                .Include(s => s.IdKmNavigation)
-                .Where(s => s.TinhTrang == true)
-                .OrderByDescending(s => s.NgayTao) // Ưu tiên sản phẩm mới
-                .Take(8) // Lấy 8 sản phẩm
-                .ToListAsync();
+            // Tối ưu hóa Database: Sử dụng Bộ nhớ đệm (Cache) trong 15 phút
+            var cacheOptions = new MemoryCacheEntryOptions()
+                .SetAbsoluteExpiration(TimeSpan.FromMinutes(15));
+            
+            // 1. Caching Sản phẩm "Best Seller" / Mới nhất
+            if (!_cache.TryGetValue("HomeBestSellers", out List<SanPham>? sanPhams))
+            {
+                sanPhams = await _context.SanPhams.AsNoTracking()
+                    .Include(s => s.IdLoaiSpNavigation)
+                    .Include(s => s.IdKmNavigation)
+                    .Where(s => s.TinhTrang == true)
+                    .OrderByDescending(s => s.NgayTao)
+                    .Take(8)
+                    .ToListAsync();
 
-            // 2. Lấy danh sách Thương hiệu (MỚI THÊM)
-            // Chỉ lấy các thương hiệu đang hoạt động (TinhTrang == true)
-            var thuongHieus = await _context.ThuongHieus
-                .Where(t => t.TinhTrang == true)
-                .ToListAsync();
+                _cache.Set("HomeBestSellers", sanPhams, cacheOptions);
+            }
 
-            ViewBag.Brands = thuongHieus; // Gửi qua View bằng ViewBag
+            // 2. Caching Thương hiệu
+            if (!_cache.TryGetValue("ActiveBrands", out List<ThuongHieu>? thuongHieus))
+            {
+                thuongHieus = await _context.ThuongHieus.AsNoTracking()
+                    .Where(t => t.TinhTrang == true)
+                    .ToListAsync();
+
+                _cache.Set("ActiveBrands", thuongHieus, cacheOptions);
+            }
+
+            ViewBag.Brands = thuongHieus;
 
             return View(sanPhams);
         }
@@ -42,8 +58,32 @@ namespace WebBanDoNgotV3.Controllers
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
+        public IActionResult Error(int? statusCode = null)
         {
+            if (statusCode.HasValue)
+            {
+                if (statusCode.Value == 404)
+                {
+                    ViewBag.ErrorMessage = "Trang bạn đang tìm kiếm không tồn tại hoặc đã bị gỡ bỏ.";
+                    ViewBag.ErrorCode = "LỖI 404";
+                }
+                else if (statusCode.Value == 500)
+                {
+                    ViewBag.ErrorMessage = "Đã xảy ra lỗi hệ thống cục bộ. Chúng tôi đang xử lý!";
+                    ViewBag.ErrorCode = "LỖI 500";
+                }
+                else
+                {
+                    ViewBag.ErrorMessage = $"Lỗi Không xác định - {statusCode.Value}";
+                    ViewBag.ErrorCode = $"LỖI {statusCode.Value}";
+                }
+            }
+            else
+            {
+                ViewBag.ErrorMessage = "Đã xảy ra lỗi không xác định trên hệ thống.";
+                ViewBag.ErrorCode = "LỖI HỆ THỐNG";
+            }
+
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }

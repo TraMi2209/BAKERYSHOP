@@ -1,0 +1,89 @@
+@model IEnumerable<WebBanDoNgotV3.Models.SanPham>
+
+<div class="container py-5 my-4">
+    <div class="text-center mb-5 reveal">
+        <span class="text-uppercase text-muted" style="letter-spacing: 3px; font-size: 0.85rem;">Bộ Sưu Tập</span>
+        <h2 class="display-5 mt-2"><span style="-webkit-text-fill-color: initial;">&#x1F525;</span> <span class="shimmer-text">Sản Phẩm Bán Chạy</span></h2>
+        <div class="section-divider"></div>
+    </div>
+
+    <div class="row g-4">
+        @if (Model != null && Model.Any())
+        {
+            int cardIndex = 0;
+            @foreach (var item in Model)
+            {
+                var giaGoc = item.GiaBan ?? 0;
+                bool coKm = item.IdKmNavigation != null && (item.IdKmNavigation.GiaTri ?? 0) > 0;
+                decimal giaMoi = giaGoc;
+                string labelGiam = "";
+                if (coKm)
+                {
+                    var giam = item.IdKmNavigation!.GiaTri ?? 0;
+                    giaMoi = item.IdKmNavigation.LoaiKm == true
+                        ? Math.Max(giaGoc - giam, 0)
+                        : giaGoc * (100 - giam) / 100;
+                    labelGiam = item.IdKmNavigation.LoaiKm == true
+                        ? $"-{giam:#,##0}đ"
+                        : $"-{giam}%";
+                }
+
+                <div class="col-md-3 col-6 product-card-stagger" style="transition-delay: @(cardIndex * 0.1)s;">
+                    <div class="product-card h-100">
+                        <div class="product-img-wrap">
+                            <a asp-controller="SanPhams" asp-action="Details" asp-route-id="@item.IdSp">
+                                <img src="@(item.AnhSp ?? "/images/no-image.png")" class="product-img" alt="@item.TenSp"
+                                     onerror="this.src='/images/no-image.png'" />
+                            </a>
+                            <div class="product-overlay flex-column">
+                                <a asp-controller="SanPhams" asp-action="Details" asp-route-id="@item.IdSp"
+                                   class="btn btn-light rounded-0 px-4 mb-2 fw-bold text-uppercase shadow-sm"
+                                   style="font-size: 0.8rem;">XEM CHI TIẾT</a>
+                                @if (item.SoLuongTon > 0)
+                                {
+                                    <cart-btn product-id="@item.IdSp"
+                                              css-class="btn btn-gold rounded-0 px-4 fw-bold text-uppercase shadow-sm"
+                                              text="Thêm vào giỏ" />
+                                }
+                                else
+                                {
+                                    <button class="btn btn-secondary rounded-0 px-4 fw-bold text-uppercase shadow-sm disabled" style="cursor:not-allowed;" disabled>
+                                        Hết hàng
+                                    </button>
+                                }
+                            </div>
+                            @if (coKm && !string.IsNullOrEmpty(labelGiam))
+                            {
+                                <span class="badge bg-danger position-absolute top-0 start-0 m-2 px-2 py-1"
+                                      style="font-size: 0.75rem; font-weight:700; border-radius:4px;">@labelGiam</span>
+                            }
+                        </div>
+
+                        <div class="product-info text-center">
+                            <div class="small text-muted text-uppercase mb-1">@item.IdLoaiSpNavigation?.TenLoai</div>
+                            <h3 class="product-title">
+                                <a asp-controller="SanPhams" asp-action="Details" asp-route-id="@item.IdSp">@item.TenSp</a>
+                            </h3>
+                            <div class="d-flex justify-content-center text-warning small mb-2">
+                                @for (int i = 0; i < Math.Round((double)(item.SoSaoTrungBinh ?? 5)); i++) { <i class="fa-solid fa-star"></i> }
+                                @for (int i = 0; i < 5 - Math.Round((double)(item.SoSaoTrungBinh ?? 5)); i++) { <i class="fa-regular fa-star"></i> }
+                            </div>
+                            <div class="product-price">
+                                @if (coKm)
+                                {
+                                    <span class="fw-bold fs-5 text-danger">@giaMoi.ToString("#,##0")đ</span><br />
+                                    <span class="text-muted text-decoration-line-through small">@giaGoc.ToString("#,##0")đ</span>
+                                }
+                                else
+                                {
+                                    <span class="fw-bold fs-5" style="color:#c5a059;">@giaGoc.ToString("#,##0")đ</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                cardIndex++;
+            }
+        }
+    </div>
+</div>

@@ -1,0 +1,122 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using WebBanDoNgotV3.Models
+@using WebBanDoNgotV3.Services
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IDbContextFactory<BakeryShopContext> DbFactory
+@inject CartStateService CartState
+@inject IJSRuntime JSRuntime
+@inject NavigationManager NavigationManager
+
+<button type="button" @onclick="AddToCart" class="@CssClass" style="@Style" @onmouseover="OnMouseOverHandler" @onmouseout="OnMouseOutHandler">
+    @if (ShowIcon)
+    {
+        <i class="fa-solid fa-cart-plus me-2"></i>
+    }
+    @Text
+</button>
+
+@code {
+    [Parameter]
+    public int ProductId { get; set; }
+
+    [Parameter]
+    public string CssClass { get; set; } = "btn btn-gold rounded-0 px-4 fw-bold text-uppercase shadow-sm";
+
+    [Parameter]
+    public string Style { get; set; } = "";
+
+    [Parameter]
+    public string Text { get; set; } = "Thêm vào giỏ";
+
+    [Parameter]
+    public bool ShowIcon { get; set; } = false;
+
+    [Parameter]
+    public string OnMouseOver { get; set; } = "";
+
+    [Parameter]
+    public string OnMouseOut { get; set; } = "";
+
+    [Parameter]
+    public int Quantity { get; set; } = 1; 
+
+    [Parameter]
+    public string? QuantityInputId { get; set; }
+
+    private void OnMouseOverHandler()
+    {
+        if (!string.IsNullOrEmpty(OnMouseOver) && OnMouseOver.Contains("opacity"))
+        {
+            // Simple inline style manipulation if needed, but Blazor usually uses bindings.
+            // Leaving blank for basic support since JS handles inline hover badly without binding.
+        }
+    }
+
+    private void OnMouseOutHandler()
+    {
+    }
+
+    private async Task AddToCart()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user == null || !user.Identity!.IsAuthenticated)
+        {
+            var path = new Uri(NavigationManager.Uri).AbsolutePath;
+            await JSRuntime.InvokeVoidAsync("showLoginWarning", path);
+            return;
+        }
+
+        var userIdStr = user.FindFirst("IdUser")?.Value;
+        if (!int.TryParse(userIdStr, out int userId)) return;
+
+        int qtyToAdd = Quantity;
+        if (!string.IsNullOrEmpty(QuantityInputId))
+        {
+            try {
+                var qtyStr = await JSRuntime.InvokeAsync<string>("getInputValue", QuantityInputId);
+                if (int.TryParse(qtyStr, out int qtyVal))
+                {
+                    qtyToAdd = qtyVal;
+                }
+            } catch (Exception ex) { 
+                Console.WriteLine("Error reading qty: " + ex.Message);
+            }
+        }
+
+        using var context = await DbFactory.CreateDbContextAsync();
+        var sp = await context.SanPhams.FirstOrDefaultAsync(s => s.IdSp == ProductId);
+        if (sp == null)
+        {
+            await JSRuntime.InvokeVoidAsync("Swal.fire", "Rất tiếc", "Sản phẩm không tồn tại!", "error");
+            return;
+        }
+
+        var cartItem = await context.GioHangs.FirstOrDefaultAsync(g => g.IdUser == userId && g.IdSp == ProductId);
+
+        int currentQty = cartItem?.SoLuong ?? 0;
+        if (currentQty + qtyToAdd > (sp.SoLuongTon ?? 0))
+        {
+            await JSRuntime.InvokeVoidAsync("Swal.fire", "Vượt quá số lượng tồn", $"Sản phẩm chỉ còn {sp.SoLuongTon} sản phẩm trong kho!", "warning");
+            return;
+        }
+
+        if (cartItem != null)
+        {
+            cartItem.SoLuong = currentQty + qtyToAdd;
+        }
+        else
+        {
+            cartItem = new GioHang { IdUser = userId, IdSp = ProductId, SoLuong = qtyToAdd, NgayThem = DateTime.Now };
+            context.GioHangs.Add(cartItem);
+        }
+
+        await context.SaveChangesAsync();
+
+        CartState.NotifyStateChanged();
+
+        await JSRuntime.InvokeVoidAsync("showToast", $"Đã thêm {qtyToAdd} sản phẩm vào giỏ!");
+    }
+}

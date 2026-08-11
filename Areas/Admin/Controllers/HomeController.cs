@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebBanDoNgotV3.Models;
@@ -62,6 +62,38 @@ namespace WebBanDoNgotV3.Areas.Admin.Controllers
 
             ViewBag.TopProductNames = topProducts.Select(p => p.TenSp).ToList();
             ViewBag.TopProductQuantities = topProducts.Select(p => p.SoLuongBan).ToList();
+
+            // 7. DOANH THU TỪNG NGÀY TRONG THÁNG HIỆN TẠI (biểu đồ Line)
+            var daysInMonth = DateTime.DaysInMonth(currentYear, currentMonth);
+            var revenueByDay = new List<decimal>();
+            for (int d = 1; d <= daysInMonth; d++)
+            {
+                var rev = await _context.HoaDons
+                    .Where(h => h.DaThanhToan == true && h.NgayLapHd.HasValue
+                        && h.NgayLapHd.Value.Day == d
+                        && h.NgayLapHd.Value.Month == currentMonth
+                        && h.NgayLapHd.Value.Year == currentYear)
+                    .SumAsync(h => h.TongTien) ?? 0;
+                revenueByDay.Add(rev);
+            }
+            ViewBag.RevenueByDay = revenueByDay;
+            ViewBag.DaysInMonth = daysInMonth;
+
+            // 8. PHÂN PHỐI TRẠNG THÁI ĐƠN HÀNG
+            ViewBag.DonChoXacNhan = await _context.HoaDons.CountAsync(h => h.TinhTrang == "Chờ xác nhận");
+            ViewBag.DonDaXacNhan = await _context.HoaDons.CountAsync(h => h.TinhTrang == "Đã xác nhận");
+            ViewBag.DonDangGiao  = await _context.HoaDons.CountAsync(h => h.TinhTrang == "Đang giao hàng");
+            ViewBag.DonThanhCong = await _context.HoaDons.CountAsync(h => h.TinhTrang == "Đã giao thành công");
+            ViewBag.DonDaHuy    = await _context.HoaDons.CountAsync(h => h.TinhTrang == "Đã hủy");
+
+            // 9. SO SÁNH DOANH THU: THÁNG NÀY vs THÁNG TRƯỚC
+            int prevMonth = currentMonth == 1 ? 12 : currentMonth - 1;
+            int prevYear  = currentMonth == 1 ? currentYear - 1 : currentYear;
+            ViewBag.DoanhThuThangTruoc = await _context.HoaDons
+                .Where(h => h.DaThanhToan == true && h.NgayLapHd.HasValue
+                    && h.NgayLapHd.Value.Month == prevMonth
+                    && h.NgayLapHd.Value.Year == prevYear)
+                .SumAsync(h => h.TongTien) ?? 0;
 
             return View();
         }

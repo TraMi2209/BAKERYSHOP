@@ -7,5 +7,8 @@ by editing this MSBuild file. In order to learn more about this please visit htt
   <PropertyGroup>
     <TimeStampOfAssociatedLegacyPublishXmlFile />
     <EncryptedPassword />
+    <_PublishTargetUrl>ftp://win1032.site4now.net:21/site1</_PublishTargetUrl>
+    <History>False|2026-03-12T11:37:53.7106033Z||;</History>
+    <LastFailureDetails />
   </PropertyGroup>
 </Project>

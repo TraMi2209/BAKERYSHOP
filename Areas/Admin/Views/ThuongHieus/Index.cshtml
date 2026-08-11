@@ -1,4 +1,4 @@
-﻿@model IEnumerable<WebBanDoNgotV3.Models.ThuongHieu>
+@model IEnumerable<WebBanDoNgotV3.Models.ThuongHieu>
 @{
     ViewData["Title"] = "Quản lý Thương Hiệu"; Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
 }
@@ -16,6 +16,7 @@
                 <td>@item.TenTh</td>
                 <td>@item.DiaChi</td>
                 <td>
+                    <a asp-action="Edit" asp-route-id="@item.IdTh" class="btn btn-sm btn-warning">Sửa</a>
                     <a asp-action="Delete" asp-route-id="@item.IdTh" class="btn btn-sm btn-danger" onclick="return confirm('Xóa?');">Xóa</a>
                 </td>
             </tr>

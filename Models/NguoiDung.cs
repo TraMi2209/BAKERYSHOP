@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace WebBanDoNgotV3.Models;
@@ -41,6 +41,7 @@ public partial class NguoiDung
     // Liên kết 1-nhiều với bảng LichSuQuay
     public virtual ICollection<LichSuQuay> LichSuQuays { get; set; } = new List<LichSuQuay>();
     public virtual ICollection<DanhGia> DanhGia { get; set; } = new List<DanhGia>();
+    public virtual ICollection<ThongBao> ThongBaos { get; set; } = new List<ThongBao>();
 
     public virtual ICollection<GioHang> GioHangs { get; set; } = new List<GioHang>();
 

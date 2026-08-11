@@ -1,0 +1,31 @@
+@page "{id:int?}"
+@model WebBanDoNgotV3.Areas.Admin.Pages.SanPhams.DeleteModel
+@{
+    ViewData["Title"] = "Xóa/Khóa Sản Phẩm";
+}
+
+<div class="container-fluid py-4">
+    <div class="card shadow border-danger">
+        <div class="card-header bg-danger text-white"><h5>Xác nhận Xóa/Khóa Sản Phẩm</h5></div>
+        <div class="card-body">
+            <h4 class="text-danger mb-4">Bạn có chắc chắn muốn khóa/xóa sản phẩm này không?</h4>
+            
+            <dl class="row">
+                <dt class="col-sm-2">Tên sản phẩm</dt>
+                <dd class="col-sm-10 fw-bold">@Model.SanPham.TenSp</dd>
+                
+                <dt class="col-sm-2">Giá bán</dt>
+                <dd class="col-sm-10 text-danger">@string.Format("{0:#,##0} đ", Model.SanPham.GiaBan)</dd>
+                
+                <dt class="col-sm-2">Tồn kho</dt>
+                <dd class="col-sm-10">@Model.SanPham.SoLuongTon @Model.SanPham.DonVi</dd>
+            </dl>
+            
+            <form method="post">
+                <input type="hidden" asp-for="SanPham.IdSp" />
+                <button type="submit" class="btn btn-danger fw-bold"><i class="fa-solid fa-trash me-2"></i> Xác Nhận Xóa/Khóa</button>
+                <a href="/Admin/SanPhams/Index" class="btn btn-secondary ms-2">Hủy Bỏ</a>
+            </form>
+        </div>
+    </div>
+</div>

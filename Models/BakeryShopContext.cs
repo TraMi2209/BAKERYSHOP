@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,6 +21,8 @@ public partial class BakeryShopContext : DbContext
     public virtual DbSet<ChiTietPhieuNhap> ChiTietPhieuNhaps { get; set; }
 
     public virtual DbSet<DanhGia> DanhGia { get; set; }
+    
+    public virtual DbSet<ThongBao> ThongBaos { get; set; }
 
     public virtual DbSet<GioHang> GioHangs { get; set; }
 
@@ -58,7 +60,7 @@ public partial class BakeryShopContext : DbContext
         {
             entity.HasKey(e => new { e.IdHd, e.IdSp }).HasName("PK__ChiTietH__DC04FB01CC76E00D");
 
-            entity.ToTable("ChiTietHD");
+            entity.ToTable("ChiTietHD", tb => tb.HasTrigger("trg_UpdateStock_AfterInsertOrder"));
 
             entity.Property(e => e.IdHd).HasColumnName("IdHD");
             entity.Property(e => e.IdSp).HasColumnName("IdSP");
@@ -79,7 +81,7 @@ public partial class BakeryShopContext : DbContext
         {
             entity.HasKey(e => new { e.IdPn, e.IdSp }).HasName("PK__ChiTietP__DC073A0D6748BA31");
 
-            entity.ToTable("ChiTietPhieuNhap");
+            entity.ToTable("ChiTietPhieuNhap", tb => tb.HasTrigger("trg_IncreaseStock_AfterImport"));
 
             entity.Property(e => e.IdPn).HasColumnName("IdPN");
             entity.Property(e => e.IdSp).HasColumnName("IdSP");
@@ -122,6 +124,29 @@ public partial class BakeryShopContext : DbContext
                 .HasConstraintName("FK__DanhGia__IdUser__0C85DE4D");
         });
 
+        modelBuilder.Entity<ThongBao>(entity =>
+        {
+            entity.HasKey(e => e.IdTb).HasName("PK_ThongBao");
+
+            entity.ToTable("ThongBao");
+
+            entity.Property(e => e.IdTb).HasColumnName("IdTb");
+            entity.Property(e => e.IdUser).HasColumnName("IdUser");
+            entity.Property(e => e.TieuDe).HasMaxLength(200);
+            entity.Property(e => e.NoiDung).HasMaxLength(500);
+            entity.Property(e => e.DaDoc).HasDefaultValue(false);
+            entity.Property(e => e.Link).HasMaxLength(255);
+            entity.Property(e => e.NgayTao)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+
+            entity.HasOne(d => d.IdUserNavigation)
+                .WithMany(p => p.ThongBaos)
+                .HasForeignKey(d => d.IdUser)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_ThongBao_User");
+        });
+
         modelBuilder.Entity<GioHang>(entity =>
         {
             entity.HasKey(e => e.IdGh).HasName("PK__GioHang__B773F20417FE9152");
@@ -148,7 +173,7 @@ public partial class BakeryShopContext : DbContext
         {
             entity.HasKey(e => e.IdHd).HasName("PK__HoaDon__B773FA29C217E2DC");
 
-            entity.ToTable("HoaDon");
+            entity.ToTable("HoaDon", tb => tb.HasTrigger("trg_RestoreStock_AfterCancelOrder"));
 
             entity.Property(e => e.IdHd).HasColumnName("IdHD");
             entity.Property(e => e.DaThanhToan).HasDefaultValue(false);
@@ -308,7 +333,7 @@ public partial class BakeryShopContext : DbContext
         {
             entity.HasKey(e => e.IdSp).HasName("PK__SanPham__B7701287C275DCE8");
 
-            entity.ToTable("SanPham");
+            entity.ToTable("SanPham", tb => tb.HasTrigger("trg_PreventDelete_ActiveProduct"));
 
             entity.Property(e => e.IdSp).HasColumnName("IdSP");
             entity.Property(e => e.AnhSp).HasColumnName("AnhSP");

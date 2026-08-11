@@ -1,0 +1,205 @@
+@page
+@model WebBanDoNgotV3.Areas.Admin.Pages.SanPhams.IndexModel
+
+@{
+    ViewData["Title"] = "Quản lý Sản Phẩm";
+}
+
+<div class="container-fluid py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show fw-bold shadow-sm" role="alert">
+            <i class="fa-solid fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show fw-bold shadow-sm" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @* Nút Thêm Mới — cố định góc phải, trên card *@
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0 d-flex align-items-center gap-2" style="color:#dde1f0;">
+            <i class="fa-solid fa-boxes-stacked" style="color:#a78bfa;"></i>
+            Danh sách Sản phẩm
+        </h5>
+        <a href="/Admin/SanPhams/Create" class="btn btn-success fw-bold">
+            <i class="fa-solid fa-plus me-1"></i> Thêm Sản Phẩm
+        </a>
+    </div>
+
+    <div class="card border-0">
+        @* Toolbar: Search + Filters *@
+        <div class="card-header py-3">
+            <div class="d-flex gap-2 flex-wrap align-items-center">
+                @* Tìm kiếm *@
+                <div class="input-group" style="min-width:220px; max-width:300px;">
+                    <span class="input-group-text" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.09);">
+                        <i class="fa-solid fa-search" style="color:#7b82a3; font-size:.85rem;"></i>
+                    </span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Tên sản phẩm...">
+                </div>
+
+                @* Lọc theo loại *@
+                <select id="filterCategory" class="form-select" style="min-width:160px; max-width:200px;">
+                    <option value="">-- Tất cả loại --</option>
+                    @foreach (var cat in Model.SanPhams
+                        .Select(p => p.IdLoaiSpNavigation?.TenLoai ?? "Chưa phân loại")
+                        .Distinct().OrderBy(x => x))
+                    {
+                        <option value="@cat.ToLower()">@cat</option>
+                    }
+                </select>
+
+                @* Lọc trạng thái *@
+                <select id="filterStatus" class="form-select" style="min-width:140px; max-width:170px;">
+                    <option value="">-- Trạng thái --</option>
+                    <option value="đang bán">Đang bán</option>
+                    <option value="đã ẩn">Đã ẩn</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-center" id="productTable">
+                    <thead>
+                        <tr>
+                            <th style="width:5%;">STT</th>
+                            <th style="width:9%;">Hình ảnh</th>
+                            <th class="text-start" style="width:26%;">Tên sản phẩm</th>
+                            <th style="width:15%;">Loại</th>
+                            <th style="width:13%;">Giá bán</th>
+                            <th style="width:10%;">Tồn kho</th>
+                            <th style="width:12%;">Trạng thái</th>
+                            <th style="width:10%;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody">
+                        @{ int stt = 1; }
+                        @foreach (var item in Model.SanPhams)
+                        {
+                            <tr data-name="@item.TenSp?.ToLower()" data-category="@((item.IdLoaiSpNavigation?.TenLoai ?? "Chưa phân loại").ToLower())" data-status="@((item.TinhTrang == true ? "đang bán" : "đã ẩn"))">
+                                <td class="fw-bold" style="color:#7b82a3;">@stt</td>
+                                <td>
+                                    <img src="@(item.AnhSp ?? "/images/no-image.png")"
+                                         alt="@item.TenSp"
+                                         class="rounded"
+                                         style="width:56px; height:56px; object-fit:cover; border:2px solid rgba(255,255,255,0.1);"
+                                         onerror="this.src='/images/no-image.png'" />
+                                </td>
+                                <td class="text-start fw-semibold">
+                                    <span style="color:#dde1f0;">@item.TenSp</span>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill" style="background:rgba(124,111,247,0.22); color:#c4b5fd;">
+                                        @(item.IdLoaiSpNavigation?.TenLoai ?? "Chưa phân loại")
+                                    </span>
+                                </td>
+                                <td class="fw-bold" style="color:#f87171;">
+                                    @string.Format("{0:#,##0} đ", item.GiaBan)
+                                </td>
+                                <td>
+                                    @if (item.SoLuongTon <= 5)
+                                    {
+                                        <span class="badge rounded-pill" style="background:rgba(245,158,11,0.22); color:#fde68a;" title="Sắp hết hàng">
+                                            <i class="fa-solid fa-triangle-exclamation me-1" style="font-size:.75rem;"></i>@item.SoLuongTon @item.DonVi
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="fw-semibold">@item.SoLuongTon</span>
+                                        <span style="color:#7b82a3; font-size:.85rem;"> @item.DonVi</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.TinhTrang == true)
+                                    {
+                                        <span class="badge rounded-pill" style="background:rgba(34,197,94,0.20); color:#86efac;">
+                                            <i class="fa-solid fa-check me-1"></i>Đang bán
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill" style="background:rgba(248,42,93,0.20); color:#fca5b3;">
+                                            <i class="fa-solid fa-eye-slash me-1"></i>Đã ẩn
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <a href="/Admin/SanPhams/Edit?id=@item.IdSp"
+                                           class="btn btn-sm btn-warning" title="Sửa"
+                                           style="width:34px; padding:6px 0;">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <a href="/Admin/SanPhams/Delete?id=@item.IdSp"
+                                           class="btn btn-sm btn-danger" title="Xóa"
+                                           style="width:34px; padding:6px 0;">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+
+                        @if (!Model.SanPhams.Any())
+                        {
+                            <tr id="emptyRow">
+                                <td colspan="8" class="text-center py-5" style="color:#7b82a3;">
+                                    <i class="fa-solid fa-box-open fa-3x mb-3 d-block" style="opacity:.25;"></i>
+                                    Chưa có sản phẩm nào trong hệ thống.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+
+                <div id="noSearchResult" class="text-center py-5 d-none" style="color:#7b82a3;">
+                    <i class="fa-solid fa-magnifying-glass fa-3x mb-3 d-block" style="opacity:.25;"></i>
+                    Không tìm thấy sản phẩm phù hợp.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const searchInput     = document.getElementById('searchInput');
+    const filterCategory  = document.getElementById('filterCategory');
+    const filterStatus    = document.getElementById('filterStatus');
+    const rows            = document.querySelectorAll('#productTableBody tr[data-name]');
+    const noResult        = document.getElementById('noSearchResult');
+
+    function applyFilters() {
+        const q    = searchInput.value.trim().toLowerCase();
+        const cat  = filterCategory.value.toLowerCase();
+        const stat = filterStatus.value.toLowerCase();
+        let visible = 0;
+
+        rows.forEach(row => {
+            const name     = row.dataset.name     || '';
+            const category = row.dataset.category || '';
+            const status   = row.dataset.status   || '';
+            const match = (!q    || name.includes(q))
+                       && (!cat  || category === cat)
+                       && (!stat || status === stat);
+            row.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+
+        noResult.classList.toggle('d-none', visible > 0 || (!q && !cat && !stat));
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+    filterCategory.addEventListener('change', applyFilters);
+    filterStatus.addEventListener('change', applyFilters);
+</script>
+}

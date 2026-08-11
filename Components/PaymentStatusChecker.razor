@@ -1,0 +1,152 @@
+@using Microsoft.EntityFrameworkCore
+@using WebBanDoNgotV3.Models
+@inject IServiceScopeFactory ScopeFactory
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+@implements IDisposable
+
+@if (IsPaid)
+{
+    <div class="card bg-success text-white shadow-sm mb-4 border-0 rounded-3">
+        <div class="card-body p-4 text-center">
+            <h4 class="fw-bold mb-2"><i class="fa-solid fa-check-circle me-2"></i> Đã thanh toán thành công</h4>
+            <p class="mb-0">Hệ thống đã ghi nhận thanh toán của bạn. Đơn hàng sẽ sớm được đóng gói và giao đến bạn.</p>
+        </div>
+    </div>
+}
+else if (PaymentMethod == "Chuyển khoản")
+{
+    <div class="card border-primary shadow-sm mb-4">
+        <div class="card-header bg-primary text-white fw-bold py-3 text-center">
+            <i class="fa-solid fa-qrcode me-2"></i> VUI LÒNG QUÉT MÃ ĐỂ THANH TOÁN
+        </div>
+        <div class="card-body p-4 row align-items-center">
+            <div class="col-md-6 text-center border-end">
+                <img src="@QrUrl" alt="QR Code Thanh Toán" class="img-fluid rounded shadow-sm" style="max-width: 280px;" />
+            </div>
+            <div class="col-md-6 text-start ps-4">
+                <p class="mb-2 text-muted small text-uppercase">Ngân hàng thụ hưởng</p>
+                <h6 class="fw-bold mb-3">@BankName</h6>
+
+                <p class="mb-2 text-muted small text-uppercase">Chủ tài khoản</p>
+                <h6 class="fw-bold mb-3">@AccountName</h6>
+
+                <p class="mb-2 text-muted small text-uppercase">Số tài khoản</p>
+                <h5 class="fw-bold text-primary mb-3">@AccountNo</h5>
+
+                <p class="mb-2 text-muted small text-uppercase">Số tiền cần chuyển</p>
+                <h4 class="fw-bold text-danger mb-3">@Amount.ToString("#,##0") đ</h4>
+
+                <p class="mb-2 text-muted small text-uppercase">Nội dung chuyển khoản (Bắt buộc)</p>
+                <div class="bg-light p-2 border rounded fw-bold text-center text-danger fs-5 shadow-sm">@OrderInfo</div>
+            </div>
+        </div>
+        <div class="card-footer bg-light text-danger small fst-italic position-relative overflow-hidden">
+            <div class="d-flex align-items-center justify-content-center gap-2 py-2">
+                @if (IsChecking)
+                {
+                    <div class="spinner-border spinner-border-sm text-danger" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                }
+                <span class="fw-bold"><i class="fa-solid fa-bell me-1"></i> Đang chờ xác nhận thanh toán tự động... Trình duyệt sẽ tự chuyển hướng khi thành công.</span>
+            </div>
+            <div class="progress mt-2" style="height: 4px;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated bg-danger" role="progressbar" style="width: 100%"></div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card bg-light border-0 rounded-3 mb-4 text-start">
+        <div class="card-body p-4 text-center">
+            <p class="mb-1"><i class="fa-solid fa-truck-fast text-danger me-2"></i> Chúng tôi sẽ sớm liên hệ xác nhận và giao hàng cho bạn.</p>
+            <p class="mb-0"><i class="fa-solid fa-money-bill-wave text-success me-2"></i> Bạn vui lòng chuẩn bị đúng <strong class="text-danger">@Amount.ToString("#,##0") đ</strong> để thanh toán khi nhận bánh (COD) nhé.</p>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int OrderId { get; set; }
+    [Parameter] public long Amount { get; set; }
+    [Parameter] public string PaymentMethod { get; set; }
+    [Parameter] public bool IsPaid { get; set; }
+    
+    [Parameter] public string BankId { get; set; } = "MB";
+    [Parameter] public string BankName { get; set; } = "Ngân hàng Quân Đội (MBBank)";
+    [Parameter] public string AccountNo { get; set; } = "40066669999";
+    [Parameter] public string AccountName { get; set; } = "PHAN HOANG AN";
+    
+    public string OrderInfo => "MDH" + OrderId;
+    public string QrUrl => $"https://img.vietqr.io/image/{BankId}-{AccountNo}-compact2.png?amount={Amount}&addInfo={OrderInfo}&accountName={AccountName}";
+
+    private PeriodicTimer? _timer;
+    private bool IsChecking = false;
+    private bool _isDisposed = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && PaymentMethod == "Chuyển khoản" && !IsPaid)
+        {
+            _timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
+            try
+            {
+                while (await _timer.WaitForNextTickAsync())
+                {
+                    if (_isDisposed) break;
+                    
+                    await CheckStatusAsync();
+                    if (IsPaid)
+                    {
+                        break;
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Timer was canceled
+            }
+        }
+    }
+
+    private async Task CheckStatusAsync()
+    {
+        IsChecking = true;
+        await InvokeAsync(StateHasChanged);
+
+        try
+        {
+            using var scope = ScopeFactory.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<BakeryShopContext>();
+            var order = await context.HoaDons.AsNoTracking().FirstOrDefaultAsync(h => h.IdHd == OrderId);
+            
+            if (order != null && order.DaThanhToan == true)
+            {
+                IsPaid = true;
+                _timer?.Dispose();
+                
+                await InvokeAsync(StateHasChanged);
+                await JSRuntime.InvokeVoidAsync("showPaymentSuccessAndRedirect");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error checking payment status: {ex.Message}");
+        }
+        finally
+        {
+            IsChecking = false;
+            if (!_isDisposed)
+            {
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+    
+    public void Dispose()
+    {
+        _isDisposed = true;
+        _timer?.Dispose();
+    }
+}

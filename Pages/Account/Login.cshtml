@@ -1,0 +1,146 @@
+@page
+@model WebBanDoNgotV3.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = null; // Tắt Layout chung để trang Login đẹp hơn
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập - Bakery Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Mulish:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Mulish', sans-serif;
+        }
+
+        .login-wrapper {
+            height: 100vh;
+            display: flex;
+        }
+
+        .login-image {
+            width: 55%;
+            background: url('https://images.unsplash.com/photo-1517433670267-08bbd4be890f?q=80&w=2000&auto=format&fit=crop') no-repeat center center/cover;
+            position: relative;
+        }
+            .login-image::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.3);
+            }
+
+        .login-form {
+            width: 45%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background-color: #fdfbf8;
+        }
+
+        .form-content { width: 100%; max-width: 400px; }
+
+        .form-control {
+            border-radius: 0;
+            padding: 12px;
+            border: 1px solid #ddd;
+            background-color: transparent;
+        }
+            .form-control:focus {
+                box-shadow: none;
+                border-color: #c5a059;
+            }
+
+        .btn-gold {
+            background-color: #c5a059;
+            color: white;
+            font-weight: bold;
+            border-radius: 0;
+            transition: 0.3s;
+        }
+            .btn-gold:hover {
+                background-color: #b08d4b;
+                color: white;
+            }
+
+        .text-gold { color: #c5a059; }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-image d-none d-md-block">
+            <div class="position-absolute bottom-0 start-0 p-5 text-white z-2">
+                <h2 style="font-family: 'Playfair Display'; font-size: 3rem;">Bakery Shop.</h2>
+                <p class="lead fw-light">Nơi hương vị ngọt ngào bắt đầu câu chuyện của bạn.</p>
+            </div>
+        </div>
+
+        <div class="login-form">
+            <div class="form-content">
+                <div class="text-center mb-5">
+                    <h1 class="fw-bold display-6" style="font-family: 'Playfair Display'; color: #2c2c2c;">Chào Mừng Trở Lại</h1>
+                    <p class="text-muted small text-uppercase letter-spacing-2">Đăng nhập để tiếp tục</p>
+                </div>
+
+                @if (Model.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger rounded-0 border-0 shadow-sm mb-4"><i class="fa-solid fa-triangle-exclamation me-2"></i> @Model.ErrorMessage</div>
+                }
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success rounded-0 border-0 shadow-sm mb-4"><i class="fa-solid fa-check-circle me-2"></i> @TempData["SuccessMessage"]</div>
+                }
+
+                <form method="post">
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div class="mb-4">
+                        <label class="form-label text-uppercase small fw-bold text-muted">Email hoặc Tên đăng nhập</label>
+                        <input type="text" asp-for="LoginInput" class="form-control" placeholder="Nhập email hoặc username..." required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-uppercase small fw-bold text-muted">Mật khẩu</label>
+                        <input type="password" asp-for="Password" class="form-control" placeholder="••••••••" required>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="remember">
+                            <label class="form-check-label small text-muted" for="remember">Ghi nhớ đăng nhập</label>
+                        </div>
+                        <a href="/Account/ForgotPassword" class="small text-decoration-none text-gold">Quên mật khẩu?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold w-100 py-3 mb-3 text-uppercase letter-spacing-1">Đăng Nhập</button>
+
+                    <div class="text-center mt-4">
+                        <span class="text-muted small">Chưa có tài khoản?</span>
+                        <a href="/Account/Register" class="text-decoration-none fw-bold text-gold ms-1">Đăng ký ngay</a>
+                    </div>
+
+                    <div class="text-center mt-3 border-top pt-3">
+                        <a href="/" class="text-muted small text-decoration-none hover-scale">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Quay về trang chủ
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,4 +1,4 @@
-﻿using BCrypt.Net;
+using BCrypt.Net;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -6,16 +6,20 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using WebBanDoNgotV3.Models;
+using CloudinaryDotNet;
+using CloudinaryDotNet.Actions;
 
 namespace WebBanDoNgotV3.Controllers
 {
     public class AccountController : Controller
     {
         private readonly BakeryShopContext _context;
+        private readonly IConfiguration _configuration;
 
-        public AccountController(BakeryShopContext context)
+        public AccountController(BakeryShopContext context, IConfiguration configuration)
         {
             _context = context;
+            _configuration = configuration;
         }
 
         // ==========================================
@@ -39,7 +43,45 @@ namespace WebBanDoNgotV3.Controllers
         }
 
         // ==========================================
-        // 8. CHI TIẾT ĐƠN HÀNG CỦA KHÁCH
+        // 7b. NGƯỜI DÙNG XÁC NHẬN ĐÃ NHẬN HÀNG
+        // ==========================================
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmReceived(int id)
+        {
+            var userIdStr = User.FindFirst("IdUser")?.Value;
+            if (userIdStr == null) return RedirectToAction("Login", "Account", new { area = "" });
+            int idUser = int.Parse(userIdStr);
+
+            // Lấy đơn — phải thuộc đúng user đang đăng nhập (bảo mật)
+            var order = await _context.HoaDons.FirstOrDefaultAsync(h => h.IdHd == id && h.IdUser == idUser);
+            if (order == null) return NotFound();
+
+            // Chỉ cho phép xác nhận khi đang ở trạng thái "Đang giao hàng"
+            if (order.TinhTrang != "Đang giao hàng")
+            {
+                TempData["ErrorMessage"] = "Chỉ có thể xác nhận đã nhận hàng khi đơn đang ở trạng thái 'Đang giao hàng'.";
+                return RedirectToAction(nameof(OrderHistory));
+            }
+
+            // Cập nhật trạng thái
+            order.TinhTrang = "Đã giao thành công";
+
+            // Nếu là COD → tự động đánh dấu đã thanh toán
+            if (order.PhuongThucTt != "Chuyển khoản")
+            {
+                order.DaThanhToan = true;
+            }
+
+            _context.Update(order);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Xác nhận thành công! Đơn hàng #MDH-{id} đã được giao. Cảm ơn bạn!";
+            return RedirectToAction(nameof(OrderHistory));
+        }
+
+
         // ==========================================
         [Authorize]
         [HttpGet]
@@ -90,6 +132,13 @@ namespace WebBanDoNgotV3.Controllers
 
                 if (!alreadyReviewed)
                 {
+                    // GỌI AI PHÂN TÍCH CẢM XÚC
+                    string phanLoaiAi = "🟡 Bình thường"; // Mặc định nếu AI lỗi
+                    if (!string.IsNullOrWhiteSpace(BinhLuan))
+                    {
+                        phanLoaiAi = await AnalyzeSentimentAI(BinhLuan);
+                    }
+
                     var danhGia = new DanhGia
                     {
                         IdSp = IdSp,
@@ -97,7 +146,8 @@ namespace WebBanDoNgotV3.Controllers
                         IdHd = IdHd,
                         SoSao = SoSao,
                         BinhLuan = BinhLuan,
-                        NgayDanhGia = DateTime.Now
+                        NgayDanhGia = DateTime.Now,
+                        PhanLoaiAi = phanLoaiAi
                     };
 
                     _context.DanhGia.Add(danhGia);
@@ -108,6 +158,61 @@ namespace WebBanDoNgotV3.Controllers
             }
 
             return RedirectToAction("OrderDetails", new { id = IdHd });
+        }
+
+        private async Task<string> AnalyzeSentimentAI(string comment)
+        {
+            try
+            {
+                string apiKey = _configuration["GeminiAI:ApiKey"];
+                if (string.IsNullOrEmpty(apiKey)) return "🟡 Bình thường";
+
+                string url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={apiKey}";
+                
+                var prompt = $"Đọc đoạn bình luận đánh giá sau từ khách hàng về tiệm bánh ngọt: '{comment}'. " +
+                             $"Hay phân loại đánh giá này vào đúng một trong 3 nhóm cảm xúc sau: '🟢 Tích cực', '🟡 Bình thường', '🔴 Tiêu cực'. " +
+                             $"Lưu ý: Chỉ trả về đúng text của thẻ cảm xúc ('🟢 Tích cực', '🟡 Bình thường', '🔴 Tiêu cực'), hoàn toàn không giải thích hay nói gì thêm.";
+
+                var requestBody = new
+                {
+                    contents = new[]
+                    {
+                        new { parts = new[] { new { text = prompt } } }
+                    }
+                };
+
+                using (var client = new HttpClient())
+                {
+                    client.Timeout = TimeSpan.FromSeconds(15);
+                    var jsonBody = System.Text.Json.JsonSerializer.Serialize(requestBody);
+                    var content = new StringContent(jsonBody, System.Text.Encoding.UTF8, "application/json");
+
+                    var response = await client.PostAsync(url, content);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var responseString = await response.Content.ReadAsStringAsync();
+                        using (var doc = System.Text.Json.JsonDocument.Parse(responseString))
+                        {
+                            var candidates = doc.RootElement.GetProperty("candidates");
+                            if (candidates.GetArrayLength() > 0)
+                            {
+                                var result = candidates[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString()?.Trim();
+                                
+                                // Đảm bảo output đúng format
+                                if (result.Contains("Tích cực", StringComparison.OrdinalIgnoreCase)) return "🟢 Tích cực";
+                                if (result.Contains("Tiêu cực", StringComparison.OrdinalIgnoreCase)) return "🔴 Tiêu cực";
+                                return "🟡 Bình thường";
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("[AI Sentiment Error]: " + ex.Message);
+            }
+
+            return "🟡 Bình thường";
         }
 
         // ==========================================
@@ -127,10 +232,11 @@ namespace WebBanDoNgotV3.Controllers
 
             if (order == null) return NotFound();
 
-            // Chỉ cho phép hủy khi đơn hàng đang ở trạng thái "Chờ xác nhận"
-            if (order.TinhTrang != "Chờ xác nhận")
+            // Chỉ cho phép hủy khi đơn hàng đang ở trạng thái chờ xác nhận hoặc chờ xử lý
+            var cancelableStatuses = new[] { "Chờ xác nhận", "Chờ xử lý", "Chờ xác nhận (Chờ chuyển khoản)" };
+            if (string.IsNullOrEmpty(order.TinhTrang) || !cancelableStatuses.Contains(order.TinhTrang))
             {
-                TempData["ErrorMessage"] = "Không thể hủy đơn hàng đã được xác nhận!";
+                TempData["ErrorMessage"] = "Không thể hủy đơn hàng đã được xác nhận hoặc đang giao!";
                 return RedirectToAction("OrderDetails", new { id });
             }
 
@@ -143,153 +249,11 @@ namespace WebBanDoNgotV3.Controllers
         }
 
         // ==========================================
-        // 1. ĐĂNG KÝ (REGISTER)
+        // 1. & 2. ĐĂNG KÝ VÀ ĐĂNG NHẬP
         // ==========================================
-        [HttpGet]
-        public IActionResult Register()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(NguoiDung user, string ConfirmPassword, IFormFile? AvatarFile)
-        {
-            ModelState.Remove("ResetToken");
-            ModelState.Remove("ResetTokenExpiry");
-            ModelState.Remove("IdPqNavigation");
-            ModelState.Remove("DanhGia");
-            ModelState.Remove("GioHangs");
-            ModelState.Remove("HoaDons");
-            ModelState.Remove("PhieuNhaps");
-            ModelState.Remove("Avatar");
-
-            if (ModelState.IsValid)
-            {
-                if (await _context.NguoiDungs.AnyAsync(u => u.Email == user.Email))
-                {
-                    ModelState.AddModelError("Email", "Email này đã được sử dụng!");
-                    return View(user);
-                }
-
-                if (await _context.NguoiDungs.AnyAsync(u => u.UserName == user.UserName))
-                {
-                    ModelState.AddModelError("UserName", "Tên đăng nhập đã tồn tại!");
-                    return View(user);
-                }
-
-                if (user.Password != ConfirmPassword)
-                {
-                    ModelState.AddModelError("ConfirmPassword", "Mật khẩu nhập lại không khớp!");
-                    return View(user);
-                }
-
-                if (AvatarFile != null && AvatarFile.Length > 0)
-                {
-                    var fileName = Guid.NewGuid().ToString() + Path.GetExtension(AvatarFile.FileName);
-                    var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "avatars");
-
-                    if (!Directory.Exists(uploadPath)) Directory.CreateDirectory(uploadPath);
-
-                    var filePath = Path.Combine(uploadPath, fileName);
-                    using (var stream = new FileStream(filePath, FileMode.Create))
-                    {
-                        await AvatarFile.CopyToAsync(stream);
-                    }
-                    user.Avatar = "/images/avatars/" + fileName;
-                }
-                else
-                {
-                    user.Avatar = "/images/avatars/default-user.png";
-                }
-
-                user.Password = BCrypt.Net.BCrypt.HashPassword(user.Password);
-                user.IdPq = 2; // Khách hàng
-                user.NgayTao = DateTime.Now;
-                user.TinhTrang = true;
-
-                _context.Add(user);
-                await _context.SaveChangesAsync();
-
-                TempData["SuccessMessage"] = "Đăng ký thành công! Vui lòng đăng nhập.";
-                return RedirectToAction("Login");
-            }
-            return View(user);
-        }
-
-        // ==========================================
-        // 2. ĐĂNG NHẬP (LOGIN)
-        // ==========================================
-        [HttpGet]
-        public IActionResult Login(string returnUrl = "/")
-        {
-            ViewBag.ReturnUrl = returnUrl;
-            return View();
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Login(string LoginInput, string Password, string returnUrl = "/")
-        {
-            var user = await _context.NguoiDungs
-                .Include(u => u.IdPqNavigation)
-                .FirstOrDefaultAsync(u => u.Email == LoginInput || u.UserName == LoginInput);
-
-            if (user != null)
-            {
-                bool isPasswordValid = false;
-
-                try
-                {
-                    if (BCrypt.Net.BCrypt.Verify(Password, user.Password))
-                    {
-                        isPasswordValid = true;
-                    }
-                }
-                catch (Exception)
-                {
-                    if (user.Password == Password)
-                    {
-                        isPasswordValid = true;
-                        user.Password = BCrypt.Net.BCrypt.HashPassword(Password);
-                        _context.Update(user);
-                        await _context.SaveChangesAsync();
-                    }
-                }
-
-                if (isPasswordValid)
-                {
-                    if (user.TinhTrang == false)
-                    {
-                        ViewBag.Error = "Tài khoản đã bị khóa. Vui lòng liên hệ Admin.";
-                        return View();
-                    }
-
-                    var claims = new List<Claim>
-                    {
-                        new Claim(ClaimTypes.Name, user.HoTen ?? user.UserName),
-                        new Claim(ClaimTypes.Email, user.Email ?? ""),
-                        new Claim("IdUser", user.IdUser.ToString()),
-                        new Claim("Avatar", user.Avatar ?? "/images/avatars/default-user.png"),
-                        new Claim(ClaimTypes.Role, user.IdPqNavigation?.TenQuyen ?? "Customer")
-                    };
-
-                    var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-                    var authProperties = new AuthenticationProperties { IsPersistent = true };
-
-                    await HttpContext.SignInAsync(
-                        CookieAuthenticationDefaults.AuthenticationScheme,
-                        new ClaimsPrincipal(claimsIdentity),
-                        authProperties);
-
-                    if (user.IdPq == 1) return RedirectToAction("Index", "Home", new { area = "Admin" });
-
-                    return LocalRedirect(returnUrl);
-                }
-            }
-
-            ViewBag.Error = "Tài khoản hoặc mật khẩu không chính xác!";
-            return View();
-        }
+        // Đã được cấu trúc lại và chuyển sang Razor Pages:
+        // - WebBanDoNgotV3/Pages/Account/Login.cshtml
+        // - WebBanDoNgotV3/Pages/Account/Register.cshtml
 
         // ==========================================
         // 3. QUÊN MẬT KHẨU (FORGOT PASSWORD)
@@ -423,17 +387,22 @@ namespace WebBanDoNgotV3.Controllers
 
                 if (AvatarFile != null && AvatarFile.Length > 0)
                 {
-                    var fileName = Guid.NewGuid().ToString() + Path.GetExtension(AvatarFile.FileName);
-                    var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "avatars");
-
-                    if (!Directory.Exists(uploadPath)) Directory.CreateDirectory(uploadPath);
-
-                    var filePath = Path.Combine(uploadPath, fileName);
-                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    var cloudinaryAccount = new Account(
+                        _configuration["Cloudinary:CloudName"],
+                        _configuration["Cloudinary:ApiKey"],
+                        _configuration["Cloudinary:ApiSecret"]
+                    );
+                    CloudinaryDotNet.Cloudinary cloudinary = new CloudinaryDotNet.Cloudinary(cloudinaryAccount);
+                    using (var stream = AvatarFile.OpenReadStream())
                     {
-                        await AvatarFile.CopyToAsync(stream);
+                        var uploadParams = new ImageUploadParams()
+                        {
+                            File = new FileDescription(AvatarFile.FileName, stream),
+                            Folder = "BakeryShop"
+                        };
+                        var uploadResult = await cloudinary.UploadAsync(uploadParams);
+                        userInDb.Avatar = uploadResult.SecureUrl.ToString();
                     }
-                    userInDb.Avatar = "/images/avatars/" + fileName;
                 }
 
                 _context.Update(userInDb);

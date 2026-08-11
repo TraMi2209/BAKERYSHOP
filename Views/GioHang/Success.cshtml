@@ -1,4 +1,4 @@
-﻿@model WebBanDoNgotV3.Models.HoaDon
+@model WebBanDoNgotV3.Models.HoaDon
 @{
     ViewData["Title"] = "Đặt hàng thành công";
 
@@ -6,17 +6,13 @@
     // CẤU HÌNH THÔNG TIN TÀI KHOẢN NGÂN HÀNG CỦA BẠN TẠI ĐÂY
     // ========================================================
     string bankId = "MB"; // Mã ngân hàng (MB là MBBank)
-    string accountNo = "40066669999"; // ĐIỀN SỐ TÀI KHOẢN MBBANK CỦA BẠN VÀO ĐÂY
-    string accountName = "PHAN HOANG AN"; // TÊN CHỦ TÀI KHOẢN (VIẾT HOA KHÔNG DẤU)
+    string accountNo = "0896410926"; // ĐIỀN SỐ TÀI KHOẢN MBBANK CỦA BẠN VÀO ĐÂY
+    string accountName = "NGUYEN THI TRA MI"; // TÊN CHỦ TÀI KHOẢN (VIẾT HOA KHÔNG DẤU)
 
     // Thông tin đơn hàng
     long amount = (long)(Model.TongTien ?? 0);
 
-    // CÚ PHÁP CHUYỂN KHOẢN PHẢI CHUẨN ĐỂ WEBHOOK ĐỌC ĐƯỢC (Ví dụ: MDH123)
-    string orderInfo = "MDH" + Model.IdHd;
-
-    // Link API tạo mã QR tự động của VietQR (Miễn phí)
-    string qrUrl = $"https://img.vietqr.io/image/{bankId}-{accountNo}-compact2.png?amount={amount}&addInfo={orderInfo}&accountName={accountName}";
+    string bankName = "Ngân hàng Quân Đội (MBBank)";
 }
 
 <div class="container py-5 text-center my-5">
@@ -28,47 +24,15 @@
             <h2 class="fw-bold text-success mb-3" style="font-family: 'Playfair Display', serif;">Đặt hàng thành công!</h2>
             <p class="text-muted mb-4">Mã đơn hàng của bạn là: <strong class="text-danger">#MDH-@Model.IdHd</strong></p>
 
-            @if (Model.PhuongThucTt == "Chuyển khoản")
-            {
-                <div class="card border-primary shadow-sm mb-4">
-                    <div class="card-header bg-primary text-white fw-bold py-3">
-                        <i class="fa-solid fa-qrcode me-2"></i> VUI LÒNG QUÉT MÃ ĐỂ THANH TOÁN
-                    </div>
-                    <div class="card-body p-4 row align-items-center">
-                        <div class="col-md-6 text-center border-end">
-                            <img src="@qrUrl" alt="QR Code Thanh Toán" class="img-fluid rounded" style="max-width: 250px;" />
-                        </div>
-                        <div class="col-md-6 text-start ps-4">
-                            <p class="mb-2 text-muted small text-uppercase">Ngân hàng thụ hưởng</p>
-                            <h6 class="fw-bold mb-3">Ngân hàng Quân Đội (MBBank)</h6>
-
-                            <p class="mb-2 text-muted small text-uppercase">Chủ tài khoản</p>
-                            <h6 class="fw-bold mb-3">@accountName</h6>
-
-                            <p class="mb-2 text-muted small text-uppercase">Số tài khoản</p>
-                            <h5 class="fw-bold text-primary mb-3">@accountNo</h5>
-
-                            <p class="mb-2 text-muted small text-uppercase">Số tiền cần chuyển</p>
-                            <h4 class="fw-bold text-danger mb-3">@amount.ToString("#,##0") đ</h4>
-
-                            <p class="mb-2 text-muted small text-uppercase">Nội dung chuyển khoản (Bắt buộc)</p>
-                            <div class="bg-light p-2 border rounded fw-bold text-center text-danger fs-5">@orderInfo</div>
-                        </div>
-                    </div>
-                    <div class="card-footer bg-light text-danger small fst-italic">
-                        <i class="fa-solid fa-bell me-1"></i> Lưu ý: Hệ thống sẽ TỰ ĐỘNG duyệt đơn của bạn sau 1-3 phút kể từ khi chuyển khoản thành công.
-                    </div>
-                </div>
-            }
-            else
-            {
-                <div class="card bg-light border-0 rounded-3 mb-4 text-start">
-                    <div class="card-body p-4">
-                        <p class="mb-1"><i class="fa-solid fa-truck-fast text-danger me-2"></i> Chúng tôi sẽ sớm liên hệ xác nhận và giao hàng cho bạn.</p>
-                        <p class="mb-0"><i class="fa-solid fa-money-bill-wave text-success me-2"></i> Bạn vui lòng chuẩn bị đúng <strong class="text-danger">@amount.ToString("#,##0") đ</strong> để thanh toán khi nhận bánh (COD) nhé.</p>
-                    </div>
-                </div>
-            }
+            <component type="typeof(WebBanDoNgotV3.Components.PaymentStatusChecker)" render-mode="ServerPrerendered" 
+                       param-OrderId="Model.IdHd" 
+                       param-Amount="amount" 
+                       param-PaymentMethod="Model.PhuongThucTt" 
+                       param-IsPaid="Model.DaThanhToan ?? false"
+                       param-BankId="bankId"
+                       param-BankName="bankName"
+                       param-AccountNo="accountNo"
+                       param-AccountName="accountName" />
 
             <div class="d-flex justify-content-center gap-3 mt-4">
                 <a asp-controller="Account" asp-action="OrderHistory" class="btn btn-outline-dark rounded-pill px-4 py-2 fw-bold">Xem đơn hàng của tôi</a>
@@ -77,3 +41,20 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function showPaymentSuccessAndRedirect() {
+            Swal.fire({
+                icon: 'success',
+                title: 'Thanh toán thành công!',
+                text: 'Hệ thống đã xác nhận thanh toán của bạn.',
+                confirmButtonText: 'Tuyệt vời',
+                confirmButtonColor: '#28a745',
+                allowOutsideClick: false
+            }).then(() => {
+                window.location.href = '/';
+            });
+        }
+    </script>
+}

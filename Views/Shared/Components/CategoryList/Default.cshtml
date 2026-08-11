@@ -1,0 +1,20 @@
+@model IEnumerable<WebBanDoNgotV3.Models.LoaiSp>
+
+@if (Model != null && Model.Any())
+{
+    <section class="py-2 border-bottom position-relative" style="background-color: #fafafa;">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h2 class="display-6 mt-2" style="font-family: 'Playfair Display', serif;"><span style="-webkit-text-fill-color: initial;">🏷️</span> <span class="shimmer-text">Danh Mục Bánh</span></h2>
+            </div>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                @foreach (var loai in Model)
+                {
+                    <a href="/SanPhams/Index?idLoai=@loai.IdLoaiSp" class="btn btn-outline-dark rounded-pill px-4 py-2 hover-scale fw-bold shadow-sm bg-white" style="border-width: 2px;">
+                        @loai.TenLoai
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+}

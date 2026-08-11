@@ -1,0 +1,252 @@
+@page
+@model WebBanDoNgotV3.Areas.Admin.Pages.SanPhams.CreateModel
+@{
+    ViewData["Title"] = "Thêm Sản Phẩm Mới";
+}
+
+<div class="container-fluid py-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white"><h5>Thêm Sản Phẩm Mới</h5></div>
+        <div class="card-body">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+                </div>
+            }
+
+            <form method="post" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label class="fw-bold">Tên sản phẩm *</label>
+                            <input asp-for="SanPhamInput.TenSp" id="TenSp" class="form-control" required />
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="fw-bold">Giá bán *</label>
+                                <input asp-for="SanPhamInput.GiaBan" class="form-control" type="number" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="fw-bold">Tồn kho</label>
+                                <input type="text" class="form-control bg-light" value="0 (Mặc định)" readonly disabled />
+                                <small class="text-muted"><i class="fa-solid fa-circle-info me-1"></i>Thêm tồn kho qua <a href="/Admin/PhieuNhaps/Create">Nhập hàng</a></small>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="fw-bold">Đơn vị (Cái, Hộp)</label>
+                                <input asp-for="SanPhamInput.DonVi" class="form-control" required />
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="fw-bold">Loại sản phẩm *</label>
+                                <select asp-for="SanPhamInput.IdLoaiSp" class="form-select" asp-items="ViewBag.IdLoaiSp" required></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="fw-bold">Khuyến mãi</label>
+                                <select asp-for="SanPhamInput.IdKm" class="form-select" asp-items="ViewBag.IdKm"><option value="">-- Không có --</option></select>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="fw-bold">Thương hiệu</label>
+                                <select asp-for="SanPhamInput.IdTh" class="form-select" asp-items="ViewBag.IdTh"><option value="">-- Không có --</option></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="fw-bold">Nhà cung cấp</label>
+                                <select asp-for="SanPhamInput.IdNcc" class="form-select" asp-items="ViewBag.IdNcc"><option value="">-- Không có --</option></select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-bold">Mô tả chi tiết</label>
+                            <!-- AI BUTTON SECTION -->
+                            <div class="ai-generate-section mb-2">
+                                <button type="button" id="btnTaoMoTa" class="btn-ai-generate">
+                                    <span class="btn-ai-icon">✨</span>
+                                    <span class="btn-ai-text">Viết Mô Tả Bằng AI</span>
+                                    <span class="btn-ai-spinner" style="display:none;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="ai-spin">
+                                            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                                        </svg>
+                                        <span>AI đang viết...</span>
+                                    </span>
+                                </button>
+                                <span class="ai-tip-text">
+                                    <i class="fa-solid fa-lightbulb text-warning me-1"></i>
+                                    Nhập tên sản phẩm rồi nhấn để AI tự động viết mô tả hấp dẫn!
+                                </span>
+                            </div>
+                            <textarea asp-for="SanPhamInput.MoTa" id="MoTa" class="form-control ai-textarea" rows="5" placeholder="Mô tả sẽ xuất hiện ở đây sau khi AI tạo ra..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="border p-3 rounded mb-3 bg-light">
+                            <label class="fw-bold text-primary">1. Ảnh đại diện (Ảnh chính)</label>
+                            <input type="file" asp-for="AnhSpFile" class="form-control mt-2" accept="image/*" />
+                            
+                            <hr />
+                            
+                            <label class="fw-bold text-success">2. Ảnh thư viện (Góc chụp phụ)</label>
+                            <input type="file" asp-for="ThuVienAnhFiles" class="form-control mt-2" accept="image/*" multiple />
+                            <small class="text-muted">Nhấn Ctrl để chọn nhiều ảnh</small>
+                        </div>
+                        
+                        <div class="form-check mt-3">
+                            <input class="form-check-input" asp-for="SanPhamInput.TinhTrang" type="checkbox" />
+                            <label class="form-check-label fw-bold">Cho phép kinh doanh</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr />
+                <button type="submit" class="btn btn-primary px-5 fw-bold">Lưu Sản Phẩm</button>
+                <a href="/Admin/SanPhams/Index" class="btn btn-secondary ms-2">Hủy</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-ai-generate {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    position: relative;
+    overflow: hidden;
+}
+.btn-ai-generate::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+.btn-ai-generate:hover::before { left: 100%; }
+.btn-ai-generate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.55);
+}
+.btn-ai-generate:active { transform: translateY(0); }
+.btn-ai-generate:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+.btn-ai-icon { font-size: 1rem; }
+@@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.ai-spin { animation: spin 1s linear infinite; }
+.ai-tip-text {
+    display: block;
+    font-size: 0.78rem;
+    color: #6c757d;
+    margin-top: 6px;
+    font-style: italic;
+}
+.ai-textarea {
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+.ai-textarea.ai-filled {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.2);
+}
+.ai-generate-section { margin-bottom: 8px; }
+
+@@keyframes typewriter {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+    $(document).ready(function () {
+        var btn = $("#btnTaoMoTa");
+        var btnText = btn.find(".btn-ai-text");
+        var btnIcon = btn.find(".btn-ai-icon");
+        var btnSpinner = btn.find(".btn-ai-spinner");
+
+        btn.click(function () {
+            var tenSp = $("#TenSp").val().trim();
+            var imageFile = $('input[name="AnhSpFile"]')[0].files[0];
+            
+            if (!tenSp) {
+                // Highlight the name field
+                $("#TenSp").addClass("is-invalid").focus();
+                setTimeout(function(){ $("#TenSp").removeClass("is-invalid"); }, 2000);
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append("tenSp", tenSp);
+            if (imageFile) {
+                formData.append("imageFile", imageFile);
+            }
+
+            // Loading state
+            btnText.hide();
+            btnIcon.hide();
+            btnSpinner.show();
+            btn.prop("disabled", true);
+            
+            $.ajax({
+                url: "/Admin/SanPhams/GenerateDescriptionAI", /* Vẫn gọi qua API Controller */
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                headers: {
+                    "RequestVerificationToken": $("input[name='__RequestVerificationToken']").val()
+                },
+                success: function (res) {
+                    if (res.success) {
+                        // Type-effect: fill textarea with animation
+                        var textarea = $("#MoTa");
+                        textarea.val("").addClass("ai-filled");
+                        
+                        var fullText = res.data;
+                        var i = 0;
+                        var speed = Math.max(5, Math.min(20, 3000 / fullText.length));
+                        
+                        function typeChar() {
+                            if (i < fullText.length) {
+                                textarea.val(textarea.val() + fullText.charAt(i));
+                                i++;
+                                setTimeout(typeChar, speed);
+                            }
+                        }
+                        typeChar();
+                    } else {
+                        alert("❌ " + res.message);
+                    }
+                },
+                error: function() {
+                    alert("❌ Không thể kết nối AI. Vui lòng thử lại!");
+                },
+                complete: function() {
+                    btnText.show();
+                    btnIcon.show();
+                    btnSpinner.hide();
+                    btn.prop("disabled", false);
+                }
+            });
+        });
+    });
+    </script>
+}

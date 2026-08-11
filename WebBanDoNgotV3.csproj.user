@@ -17,6 +17,6 @@
     <WebStackScaffolding_DbContextTypeFullName>WebBanDoNgotV3.Models.BakeryShopContext</WebStackScaffolding_DbContextTypeFullName>
     <WebStackScaffolding_IsAsyncSelected>False</WebStackScaffolding_IsAsyncSelected>
     <WebStackScaffolding_IsViewGenerationSelected>True</WebStackScaffolding_IsViewGenerationSelected>
-    <NameOfLastUsedPublishProfile>D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\Properties\PublishProfiles\hoangan1306-001-site1 - FTP.pubxml</NameOfLastUsedPublishProfile>
+    <NameOfLastUsedPublishProfile>D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\Properties\PublishProfiles\FolderProfile.pubxml</NameOfLastUsedPublishProfile>
   </PropertyGroup>
 </Project>

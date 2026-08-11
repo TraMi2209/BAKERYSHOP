@@ -1,4 +1,4 @@
-﻿@model WebBanDoNgotV3.Models.HoaDon
+@model WebBanDoNgotV3.Models.HoaDon
 @{
     ViewData["Title"] = "Chi tiết đơn hàng #" + Model.IdHd;
 }
@@ -14,21 +14,7 @@
         </a>
     </div>
 
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fa-solid fa-circle-check me-2"></i>@TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
 
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="fa-solid fa-circle-exclamation me-2"></i>@TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
 
     <div class="row g-4">
         <div class="col-lg-4">
@@ -121,38 +107,9 @@
                                                                         <h5 class="modal-title fw-bold" style="font-family: 'Playfair Display', serif;">Đánh giá sản phẩm</h5>
                                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                                     </div>
-                                                                    <form asp-action="SubmitReview" method="post">
-                                                                        <div class="modal-body p-4">
-                                                                            <input type="hidden" name="IdSp" value="@item.IdSp" />
-                                                                            <input type="hidden" name="IdHd" value="@Model.IdHd" />
-
-                                                                            <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
-                                                                                <img src="@item.IdSpNavigation?.AnhSp" width="60" height="60" class="rounded border me-3 object-fit-cover" onerror="this.src='/images/no-image.png'" />
-                                                                                <h6 class="fw-bold mb-0">@item.IdSpNavigation?.TenSp</h6>
-                                                                            </div>
-
-                                                                            <div class="mb-4 text-center">
-                                                                                <label class="form-label text-muted small text-uppercase">Chất lượng sản phẩm</label><br />
-                                                                                <div class="rating-stars text-warning fs-1" style="cursor:pointer;" id="stars-@item.IdSp">
-                                                                                    <i class="fa-solid fa-star" onclick="setRating(@item.IdSp, 1)"></i>
-                                                                                    <i class="fa-solid fa-star" onclick="setRating(@item.IdSp, 2)"></i>
-                                                                                    <i class="fa-solid fa-star" onclick="setRating(@item.IdSp, 3)"></i>
-                                                                                    <i class="fa-solid fa-star" onclick="setRating(@item.IdSp, 4)"></i>
-                                                                                    <i class="fa-solid fa-star" onclick="setRating(@item.IdSp, 5)"></i>
-                                                                                </div>
-                                                                                <input type="hidden" name="SoSao" id="ratingValue-@item.IdSp" value="5" required />
-                                                                            </div>
-
-                                                                            <div class="mb-3">
-                                                                                <label class="form-label text-muted small text-uppercase">Chia sẻ thêm</label>
-                                                                                <textarea name="BinhLuan" class="form-control shadow-none rounded-0 border-secondary" rows="3" placeholder="Hãy chia sẻ cảm nhận của bạn về sản phẩm này nhé..." required></textarea>
-                                                                            </div>
-                                                                        </div>
-                                                                        <div class="modal-footer border-0 bg-light">
-                                                                            <button type="button" class="btn btn-secondary rounded-0" data-bs-dismiss="modal">Hủy</button>
-                                                                            <button type="submit" class="btn btn-gold text-white rounded-0 px-4" style="background-color: #c5a059;">Gửi đánh giá</button>
-                                                                        </div>
-                                                                    </form>
+                                                                    <component type="typeof(WebBanDoNgotV3.Components.StarRating)" render-mode="ServerPrerendered"
+                                                                               param-IdSp="@item.IdSp" param-IdHd="@Model.IdHd"
+                                                                               param-TenSp="@item.IdSpNavigation?.TenSp" param-AnhSp="@item.IdSpNavigation?.AnhSp" />
                                                                 </div>
                                                             </div>
                                                         </div>

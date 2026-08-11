@@ -1,0 +1,142 @@
+/* admin-layout.css - Giao diện Sang trọng */
+body {
+    overflow-x: hidden;
+    background-color: #f1f5f9; /* Màu nền xám nhạt hiện đại */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#wrapper {
+    display: flex;
+    width: 100%;
+    height: 100vh; /* Full chiều cao màn hình */
+}
+
+/* --- SIDEBAR (Menu trái) --- */
+#sidebar-wrapper {
+    min-width: 260px;
+    max-width: 260px;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); /* Nền gradient tối hiện đại */
+    color: #f8fafc;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.05); /* Đổ bóng nhẹ sang phải */
+    z-index: 1000;
+    overflow-y: auto; /* Thêm scroll nếu menu quá dài */
+}
+
+/* Tùy chỉnh thanh cuộn của sidebar */
+#sidebar-wrapper::-webkit-scrollbar {
+    width: 6px;
+}
+#sidebar-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+#sidebar-wrapper::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+}
+#sidebar-wrapper::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.sidebar-heading {
+    padding: 1.5rem;
+    font-size: 1.6rem;
+    font-weight: 800;
+    text-align: center;
+    background-color: transparent; 
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: #f82a5d; /* Màu đỏ hồng cá tính cho Bakery */
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.sidebar-heading i {
+    font-size: 1.8rem;
+    color: #ff4757;
+    animation: gentle-bounce 2s infinite;
+}
+
+@keyframes gentle-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.list-group {
+    padding: 15px 12px; /* Thêm padding 2 bên để các item không dính mép */
+}
+
+.list-group-item {
+    background-color: transparent;
+    color: #94a3b8; /* Chữ màu xám sáng */
+    border: none;
+    padding: 14px 20px;
+    font-size: 1.05rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border-radius: 12px; /* Góc bo tròn hiện đại */
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+}
+
+.list-group-item:hover {
+    background-color: rgba(255, 255, 255, 0.06); /* Highlight khi hover nhẹ nhàng */
+    color: #ffffff;
+    transform: translateX(6px); /* Trượt nhẹ sang phải thay vì thêm padding */
+    cursor: pointer;
+}
+
+.list-group-item.active {
+    background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%); /* Nền Gradient đỏ hồng khi chọn */
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 6px 15px rgba(255, 71, 87, 0.35); /* Glow đỏ đẹp */
+    transform: translateX(6px); /* Giữ vị trí translateX như khi hover */
+}
+
+.list-group-item i {
+    margin-right: 15px;
+    width: 24px;
+    font-size: 1.25rem;
+    text-align: center;
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.list-group-item:hover i {
+    transform: scale(1.15) rotate(8deg); /* Icon to lên và xoay nhẹ khi hover */
+    color: #ff6b81;
+}
+
+.list-group-item.active i {
+    color: #fff; /* Giữ icon màu trắng khi đang active */
+    transform: scale(1.1);
+}
+
+/* --- CONTENT (Nội dung phải) --- */
+#page-content-wrapper {
+    width: 100%;
+    overflow-y: auto; 
+}
+
+.navbar-light {
+    background-color: #ffffff !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    border-bottom: none !important;
+}
+
+.card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); /* Đổ bóng modern */
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 20px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+}

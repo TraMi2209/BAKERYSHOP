@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +8,11 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+// Khai báo thêm thư viện Cloudinary và IConfiguration
+using CloudinaryDotNet;
+using CloudinaryDotNet.Actions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration; // Dùng để đọc API Key từ appsettings.json
 
 namespace WebBanDoNgotV3.Areas.Admin.Controllers
 {
@@ -16,204 +21,148 @@ namespace WebBanDoNgotV3.Areas.Admin.Controllers
     public class SanPhamsController : Controller
     {
         private readonly BakeryShopContext _context;
+        private readonly IConfiguration _configuration; // Khai báo biến đọc cấu hình
 
-        public SanPhamsController(BakeryShopContext context)
+        // Sửa lại hàm khởi tạo (Constructor) để nhận IConfiguration
+        public SanPhamsController(BakeryShopContext context, IConfiguration configuration)
         {
             _context = context;
-        }
-
-        public async Task<IActionResult> Index()
-        {
-            var sanPhams = _context.SanPhams
-                .Include(s => s.IdKmNavigation)
-                .Include(s => s.IdLoaiSpNavigation)
-                .Include(s => s.IdNccNavigation)
-                .Include(s => s.IdThNavigation)
-                .OrderByDescending(s => s.NgayTao);
-            return View(await sanPhams.ToListAsync());
+            _configuration = configuration;
         }
 
         // ==========================================
-        // THÊM MỚI SẢN PHẨM
+        // CÁC CHỨC NĂNG CRUD ĐÃ ĐƯỢC CHUYỂN SANG RAZOR PAGES
+        // Nằm trong thư mục: WebBanDoNgotV3/Areas/Admin/Pages/SanPhams/
         // ==========================================
-        public IActionResult Create()
-        {
-            LoadDropdowns();
-            return View(new SanPham { TinhTrang = true, SoLuongTon = 0, DonVi = "Cái" });
-        }
 
+        // ==========================================
+        // TÍCH HỢP AI: TỰ ĐỘNG VIẾT MÔ TẢ
+        // ==========================================
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(SanPham sanPham, IFormFile? AnhSpFile, List<IFormFile>? ThuVienAnhFiles)
+        public async Task<IActionResult> GenerateDescriptionAI(string tenSp, IFormFile? imageFile)
         {
-            // BƯỚC 1: XÓA SẠCH VALIDATE TỰ ĐỘNG (NGUỒN GỐC GÂY LỖI)
-            ModelState.Clear();
+            if (string.IsNullOrWhiteSpace(tenSp))
+                return Json(new { success = false, message = "Vui lòng nhập tên bánh trước!" });
 
-            // BƯỚC 2: TỰ KIỂM TRA LỖI
-            if (string.IsNullOrWhiteSpace(sanPham.TenSp)) ModelState.AddModelError("TenSp", "Vui lòng nhập tên sản phẩm.");
-            if (sanPham.GiaBan == null || sanPham.GiaBan < 0) ModelState.AddModelError("GiaBan", "Giá bán không hợp lệ.");
+            // Lấy API Key từ appsettings.json
+            string? apiKey = _configuration["GeminiAI:ApiKey"];
 
-            if (ModelState.IsValid)
+            if (string.IsNullOrEmpty(apiKey))
+                return Json(new { success = false, message = "Chưa cấu hình API Key cho AI!" });
+
+            // Dùng gemini-2.5-flash
+            string url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={apiKey}";
+
+            // Câu lệnh yêu cầu AI viết mô tả
+            var prompt = $"Đóng vai một chuyên gia marketing cho tiệm bánh ngọt Bakery Shop. Hãy viết một đoạn mô tả sản phẩm thật hấp dẫn, ngọt ngào (khoảng 3-4 câu), có sử dụng emoji phù hợp cho chiếc bánh có tên là: '{tenSp}'. Nếu có hình ảnh kèm theo, hãy phân tích hình ảnh để miêu tả thêm về màu sắc, hình dáng, hoặc thành phần đặc trưng để bài viết chân thật nhất. Chỉ trả về nội dung mô tả, không cần tiêu đề.";
+
+            object requestBody;
+
+            if (imageFile != null && imageFile.Length > 0)
             {
-                try
+                using (var ms = new MemoryStream())
                 {
-                    // Chuẩn bị dữ liệu mặc định
-                    sanPham.NgayTao = DateTime.Now;
-                    sanPham.SoLanMua = 0;
-                    sanPham.DonVi = string.IsNullOrWhiteSpace(sanPham.DonVi) ? "Cái" : sanPham.DonVi;
-                    sanPham.SoLuongTon = 0; // Mặc định = 0, chỉ tăng qua Nhập hàng
+                    await imageFile.CopyToAsync(ms);
+                    var fileBytes = ms.ToArray();
+                    string base64String = Convert.ToBase64String(fileBytes);
+                    string mimeType = imageFile.ContentType;
 
-                    // Lưu ảnh chính
-                    if (AnhSpFile != null && AnhSpFile.Length > 0)
+                    requestBody = new
                     {
-                        var fileName = Guid.NewGuid().ToString() + Path.GetExtension(AnhSpFile.FileName);
-                        var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "products", fileName);
-                        using (var stream = new FileStream(path, FileMode.Create)) { await AnhSpFile.CopyToAsync(stream); }
-                        sanPham.AnhSp = "/images/products/" + fileName;
-                    }
-                    else { sanPham.AnhSp = "/images/no-image.png"; }
-
-                    // Lưu vào Database
-                    _context.SanPhams.Add(sanPham);
-                    await _context.SaveChangesAsync(); // Lấy được ID sản phẩm
-
-                    // Lưu ảnh phụ
-                    if (ThuVienAnhFiles != null && ThuVienAnhFiles.Count > 0)
-                    {
-                        foreach (var file in ThuVienAnhFiles)
+                        contents = new[]
                         {
-                            if (file.Length > 0)
+                            new
                             {
-                                var tvaFileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-                                var tvaPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "products", tvaFileName);
-                                using (var stream = new FileStream(tvaPath, FileMode.Create)) { await file.CopyToAsync(stream); }
-
-                                _context.ThuVienAnhs.Add(new ThuVienAnh { IdSp = sanPham.IdSp, UrlAnh = "/images/products/" + tvaFileName });
+                                parts = new object[]
+                                {
+                                    new { text = prompt },
+                                    new
+                                    {
+                                        inlineData = new
+                                        {
+                                            mimeType = mimeType,
+                                            data = base64String
+                                        }
+                                    }
+                                }
                             }
                         }
-                        await _context.SaveChangesAsync();
-                    }
-
-                    TempData["SuccessMessage"] = "Thêm thành công!";
-                    return RedirectToAction(nameof(Index));
-                }
-                catch (Exception ex)
-                {
-                    ModelState.AddModelError("", "Lỗi khi lưu Database: " + ex.Message);
+                    };
                 }
             }
-
-            LoadDropdowns(sanPham);
-            return View(sanPham);
-        }
-
-        // ==========================================
-        // SỬA SẢN PHẨM
-        // ==========================================
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null) return NotFound();
-            var sanPham = await _context.SanPhams.FindAsync(id);
-            if (sanPham == null) return NotFound();
-
-            LoadDropdowns(sanPham);
-            return View(sanPham);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, SanPham sanPham, IFormFile? AnhSpFile, List<IFormFile>? ThuVienAnhFiles)
-        {
-            if (id != sanPham.IdSp) return NotFound();
-
-            // Xóa validate tự động
-            ModelState.Clear();
-            if (string.IsNullOrWhiteSpace(sanPham.TenSp)) ModelState.AddModelError("TenSp", "Vui lòng nhập tên sản phẩm.");
-
-            if (ModelState.IsValid)
+            else
             {
-                try
+                requestBody = new
                 {
-                    // Lấy SP cũ từ DB
-                    var spDb = await _context.SanPhams.FindAsync(id);
-                    if (spDb == null) return NotFound();
-
-                    // Cập nhật giá trị
-                    spDb.TenSp = sanPham.TenSp;
-                    spDb.GiaBan = sanPham.GiaBan;
-                    spDb.IdLoaiSp = sanPham.IdLoaiSp;
-                    spDb.IdKm = sanPham.IdKm;
-                    spDb.IdTh = sanPham.IdTh;
-                    spDb.IdNcc = sanPham.IdNcc;
-                    spDb.MoTa = sanPham.MoTa;
-                    spDb.TinhTrang = sanPham.TinhTrang;
-                    // SoLuongTon: KHÔNG cho sửa trực tiếp, chỉ thay đổi qua Nhập hàng (PhieuNhap)
-                    spDb.DonVi = string.IsNullOrWhiteSpace(sanPham.DonVi) ? spDb.DonVi : sanPham.DonVi;
-
-                    // Cập nhật ảnh chính
-                    if (AnhSpFile != null && AnhSpFile.Length > 0)
+                    contents = new[]
                     {
-                        var fileName = Guid.NewGuid().ToString() + Path.GetExtension(AnhSpFile.FileName);
-                        var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "products", fileName);
-                        using (var stream = new FileStream(path, FileMode.Create)) { await AnhSpFile.CopyToAsync(stream); }
-                        spDb.AnhSp = "/images/products/" + fileName;
+                        new { parts = new[] { new { text = prompt } } }
                     }
+                };
+            }
 
-                    // Thêm ảnh phụ mới
-                    if (ThuVienAnhFiles != null && ThuVienAnhFiles.Count > 0)
+            try
+            {
+                using (var client = new System.Net.Http.HttpClient())
+                {
+                    client.Timeout = TimeSpan.FromSeconds(30);
+
+                    var jsonBody = System.Text.Json.JsonSerializer.Serialize(requestBody);
+                    var content = new System.Net.Http.StringContent(jsonBody, System.Text.Encoding.UTF8, "application/json");
+
+                    var response = await client.PostAsync(url, content);
+                    var responseString = await response.Content.ReadAsStringAsync();
+
+                    if (response.IsSuccessStatusCode)
                     {
-                        foreach (var file in ThuVienAnhFiles.Where(f => f.Length > 0))
+                        using (var doc = System.Text.Json.JsonDocument.Parse(responseString))
                         {
-                            var tvaFileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-                            var tvaPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "products", tvaFileName);
-                            using (var stream = new FileStream(tvaPath, FileMode.Create)) { await file.CopyToAsync(stream); }
-                            _context.ThuVienAnhs.Add(new ThuVienAnh { IdSp = spDb.IdSp, UrlAnh = "/images/products/" + tvaFileName });
+                            var candidates = doc.RootElement.GetProperty("candidates");
+                            if (candidates.GetArrayLength() == 0)
+                                return Json(new { success = false, message = "AI không trả về kết quả. Vui lòng thử lại!" });
+
+                            var generatedText = candidates[0]
+                                .GetProperty("content")
+                                .GetProperty("parts")[0]
+                                .GetProperty("text").GetString();
+
+                            return Json(new { success = true, data = generatedText });
                         }
                     }
+                    else
+                    {
+                        Console.WriteLine($"[Gemini AI] HTTP {(int)response.StatusCode}: {responseString}");
 
-                    _context.Update(spDb);
-                    await _context.SaveChangesAsync();
+                        // Phân tích lỗi cụ thể từ Google API
+                        string errorMsg = $"Lỗi từ AI server (HTTP {(int)response.StatusCode}).";
+                        try
+                        {
+                            using var errDoc = System.Text.Json.JsonDocument.Parse(responseString);
+                            if (errDoc.RootElement.TryGetProperty("error", out var errEl) &&
+                                errEl.TryGetProperty("message", out var msgEl))
+                            {
+                                errorMsg = "Lỗi AI: " + msgEl.GetString();
+                            }
+                        }
+                        catch { /* bỏ qua nếu không parse được */ }
 
-                    TempData["SuccessMessage"] = "Cập nhật thành công!";
-                    return RedirectToAction(nameof(Index));
-                }
-                catch (Exception ex)
-                {
-                    ModelState.AddModelError("", "Lỗi cập nhật: " + ex.Message);
+                        return Json(new { success = false, message = errorMsg });
+                    }
                 }
             }
-
-            LoadDropdowns(sanPham);
-            return View(sanPham);
-        }
-
-        // ==========================================
-        // XÓA MỀM VÀ HÀM PHỤ TRỢ
-        // ==========================================
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null) return NotFound();
-            var sanPham = await _context.SanPhams.Include(s => s.IdLoaiSpNavigation).FirstOrDefaultAsync(m => m.IdSp == id);
-            return sanPham == null ? NotFound() : View(sanPham);
-        }
-
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var sanPham = await _context.SanPhams.FindAsync(id);
-            if (sanPham != null)
+            catch (TaskCanceledException)
             {
-                sanPham.TinhTrang = false; // Xóa mềm
-                _context.Update(sanPham);
-                await _context.SaveChangesAsync();
+                return Json(new { success = false, message = "Yêu cầu AI bị timeout. Vui lòng thử lại!" });
             }
-            return RedirectToAction(nameof(Index));
+            catch (Exception ex)
+            {
+                Console.WriteLine("[Gemini AI] Exception: " + ex.ToString());
+                return Json(new { success = false, message = "Lỗi kết nối: " + ex.Message });
+            }
         }
 
-        private void LoadDropdowns(SanPham sp = null)
+        private void LoadDropdowns(SanPham? sp = null)
         {
-            // Fix triệt để lỗi Nhà Cung Cấp không có TinhTrang
             ViewData["IdKm"] = new SelectList(_context.KhuyenMais.Where(k => k.TinhTrang == true), "IdKm", "MaKm", sp?.IdKm);
             ViewData["IdLoaiSp"] = new SelectList(_context.LoaiSps.Where(l => l.TinhTrang == true), "IdLoaiSp", "TenLoai", sp?.IdLoaiSp);
             ViewData["IdNcc"] = new SelectList(_context.NhaCungCaps, "IdNcc", "TenNcc", sp?.IdNcc);

@@ -1,4 +1,4 @@
-﻿@model IEnumerable<WebBanDoNgotV3.Models.SanPham>
+@model IEnumerable<WebBanDoNgotV3.Models.SanPham>
 @{
     ViewData["Title"] = "Trang chủ Luxury";
 }
@@ -37,82 +37,65 @@
     </button>
 </div>
 
-<!-- ===== BRAND PARTNERS ===== -->
-<section class="py-2 bg-white border-bottom position-relative reveal">
-    <div class="container">
-        <div class="text-center mb-3">
-            <h5 class="text-uppercase fw-bold m-0" style="color: #d00000; letter-spacing: 2px;">
-                <i class="fa-solid fa-fan me-2"></i> Đối Tác Đồng Hành <i class="fa-solid fa-fan ms-2"></i>
-            </h5>
-        </div>
-
-        <div id="brandCarousel" class="carousel slide px-4" data-bs-ride="carousel">
-            <div class="carousel-inner py-2">
-                @{
-                    var brands = ViewBag.Brands as List<WebBanDoNgotV3.Models.ThuongHieu>;
-                    if (brands != null && brands.Any())
-                    {
-                        var chunks = brands.Chunk(5).ToList();
-                        for (int i = 0; i < chunks.Count; i++)
-                        {
-                            <div class="carousel-item @(i == 0 ? "active" : "")">
-                                <div class="row row-cols-2 row-cols-md-5 justify-content-center align-items-center g-3">
-                                    @foreach (var brand in chunks[i])
-                                    {
-                                        <div class="col">
-                                            <a asp-controller="SanPhams" asp-action="Index" asp-route-idTh="@brand.IdTh" class="text-decoration-none brand-link d-block">
-                                                <div class="tet-frame">
-                                                    <img src="@(brand.AnhTh ?? "/images/no-image.png")" alt="@brand.TenTh"
-                                                         class="img-fluid brand-logo"
-                                                         title="@brand.TenTh"
-                                                         onerror="this.src='https://placehold.co/200x100?text=LOGO'" />
-
-                                                    <span class="tet-flower flower-tl">🌸</span>
-                                                    <span class="tet-flower flower-br">🌸</span>
-                                                </div>
-                                            </a>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        }
-                    }
-                    else
-                    {
-                        <div class="text-center text-muted py-3">Đang cập nhật danh sách thương hiệu...</div>
-                    }
-                }
+<!-- ===== THƯƠNG HIỆU NỔI BẬT ===== -->
+@{
+    var brands = ViewBag.Brands as List<WebBanDoNgotV3.Models.ThuongHieu>;
+}
+@if (brands != null && brands.Any())
+{
+    <section class="brands-section py-4">
+        <div class="container py-3">
+            <div class="text-center mb-5">
+                <span class="text-uppercase text-muted" style="letter-spacing: 3px; font-size: 0.85rem;">Đối Tác</span>
+                <h2 class="display-5 mt-2"><span style="-webkit-text-fill-color: initial;">🍭</span> <span class="shimmer-text">Thương Hiệu Nổi Bật</span></h2>
+                <div class="section-divider"></div>
             </div>
 
-            @if (ViewBag.Brands != null && ((List<WebBanDoNgotV3.Models.ThuongHieu>)ViewBag.Brands).Count > 5)
-            {
-                <button class="carousel-control-prev" type="button" data-bs-target="#brandCarousel" data-bs-slide="prev" style="width: 3%; left: -10px;">
-                    <span class="carousel-control-prev-icon bg-danger rounded-circle p-2 shadow" aria-hidden="true" style="width: 2rem; height: 2rem; background-size: 50%;"></span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#brandCarousel" data-bs-slide="next" style="width: 3%; right: -10px;">
-                    <span class="carousel-control-next-icon bg-danger rounded-circle p-2 shadow" aria-hidden="true" style="width: 2rem; height: 2rem; background-size: 50%;"></span>
-                </button>
-            }
+            <div class="brand-grid">
+                @foreach (var brand in brands)
+                {
+                    <a asp-controller="SanPhams" asp-action="Index" asp-route-idTh="@brand.IdTh"
+                       class="brand-link" title="@brand.TenTh">
+                        <div class="brand-card-item tet-frame">
+                            @if (!string.IsNullOrEmpty(brand.AnhTh))
+                            {
+                                <img src="@brand.AnhTh" class="brand-logo" alt="@brand.TenTh"
+                                     onerror="this.src='/images/no-image.png'" />
+                            }
+                            else
+                            {
+                                <div class="brand-name-placeholder">
+                                    <i class="fa-solid fa-store fs-2 mb-1" style="color: var(--primary-gold);"></i>
+                                    <span>@brand.TenTh</span>
+                                </div>
+                            }
+                            <!-- Ngôi sao lấp lánh -->
+                            <span class="constellation-star star-1"></span>
+                            <span class="constellation-star star-2"></span>
+                            <span class="constellation-star star-3"></span>
+                            <span class="constellation-star star-4"></span>
+                        </div>
+                        <div class="brand-caption">@brand.TenTh</div>
+                    </a>
+                }
+            </div>
         </div>
-    </div>
-</section>
+    </section>
+}
 
-<!-- ===== WHY CHOOSE US (NEW) ===== -->
-<section class="py-5 position-relative" style="background: var(--body-bg);">
-    <!-- Floating decorations -->
-    <span class="floating-decoration" style="top: 10%; left: 5%;">🧁</span>
-    <span class="floating-decoration" style="top: 60%; right: 8%;">🎂</span>
-    <span class="floating-decoration" style="bottom: 10%; left: 15%;">🍰</span>
+@await Component.InvokeAsync("CategoryList")
 
-    <div class="container py-3">
-        <div class="text-center mb-5 reveal">
+<!-- ===== WHY CHOOSE US ===== -->
+<section class="py-3" style="background: var(--body-bg);">
+    <div class="container py-2">
+        <div class="text-center mb-4">
             <span class="text-uppercase text-muted" style="letter-spacing: 3px; font-size: 0.85rem;">Bakery Shop</span>
             <h2 class="display-5 mt-2 shimmer-text">Tại Sao Chọn Chúng Tôi?</h2>
             <div class="section-divider"></div>
         </div>
 
         <div class="row g-4">
-            <div class="col-lg-3 col-md-6 reveal" style="transition-delay: 0.1s;">
+            <div class="col-lg-3 col-md-6" style="transition-delay: 0.1s;">
                 <div class="why-card h-100">
                     <div class="why-card-icon">
                         <i class="fa-solid fa-leaf"></i>
@@ -121,7 +104,7 @@
                     <p class="text-muted small mb-0">100% nguyên liệu nhập khẩu từ Pháp, Bỉ. Không chất bảo quản, an toàn tuyệt đối.</p>
                 </div>
             </div>
-            <div class="col-lg-3 col-md-6 reveal" style="transition-delay: 0.2s;">
+            <div class="col-lg-3 col-md-6" style="transition-delay: 0.2s;">
                 <div class="why-card h-100">
                     <div class="why-card-icon">
                         <i class="fa-solid fa-truck-fast"></i>
@@ -130,7 +113,7 @@
                     <p class="text-muted small mb-0">Giao hàng trong 60 phút nội thành. Đóng gói cẩn thận, giữ nguyên hương vị.</p>
                 </div>
             </div>
-            <div class="col-lg-3 col-md-6 reveal" style="transition-delay: 0.3s;">
+            <div class="col-lg-3 col-md-6" style="transition-delay: 0.3s;">
                 <div class="why-card h-100">
                     <div class="why-card-icon">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -139,7 +122,7 @@
                     <p class="text-muted small mb-0">Bí quyết 20 năm từ nghệ nhân làm bánh hàng đầu Việt Nam.</p>
                 </div>
             </div>
-            <div class="col-lg-3 col-md-6 reveal" style="transition-delay: 0.4s;">
+            <div class="col-lg-3 col-md-6" style="transition-delay: 0.4s;">
                 <div class="why-card h-100">
                     <div class="why-card-icon">
                         <i class="fa-solid fa-headset"></i>
@@ -152,100 +135,25 @@
     </div>
 </section>
 
-<!-- ===== BEST SELLER PRODUCTS ===== -->
-<div class="container py-5 my-4">
-    <div class="text-center mb-5 reveal">
-        <span class="text-uppercase text-muted" style="letter-spacing: 3px; font-size: 0.85rem;">Bộ Sưu Tập</span>
-        <h2 class="display-5 mt-2 shimmer-text">Bánh Ngọt Best Seller</h2>
-        <div class="section-divider"></div>
-    </div>
+<!-- ===== VIEW COMPONENTS SECTION ===== -->
+@await Component.InvokeAsync("PromoBanner")
+@await Component.InvokeAsync("FeaturedProducts")
+@await Component.InvokeAsync("BestSellers")
 
-    <div class="row g-4">
-        @if (Model != null && Model.Any())
-        {
-            int cardIndex = 0;
-            @foreach (var item in Model)
-            {
-                <div class="col-md-3 col-6 product-card-stagger" style="transition-delay: @(cardIndex * 0.1)s;">
-                    <div class="product-card h-100">
-                        <div class="product-img-wrap">
-                            <a asp-controller="SanPhams" asp-action="Details" asp-route-id="@item.IdSp">
-                                <img src="@(item.AnhSp ?? "/images/no-image.png")" class="product-img" alt="@item.TenSp"
-                                     onerror="this.src='https://via.placeholder.com/300'" />
-                            </a>
 
-                            <div class="product-overlay">
-                                <a asp-controller="SanPhams" asp-action="Details" asp-route-id="@item.IdSp" class="btn btn-gold btn-gold-pulse rounded-0 px-4">
-                                    XEM CHI TIẾT
-                                </a>
-                            </div>
 
-                            @if (item.IdKmNavigation != null && item.IdKmNavigation.GiaTri > 0)
-                            {
-                                var giaGocBadge = item.GiaBan ?? 0;
-                                var giamBadge = item.IdKmNavigation.GiaTri ?? 0;
-                                if (item.IdKmNavigation.LoaiKm) // LoaiKm=true → Giảm theo số tiền
-                                {
-                                    <span class="badge bg-dark position-absolute top-0 start-0 m-3 rounded-0 px-3 py-2">-@giamBadge.ToString("#,##0")đ</span>
-                                }
-                                else // LoaiKm=false → Giảm theo %
-                                {
-                                    <span class="badge bg-dark position-absolute top-0 start-0 m-3 rounded-0 px-3 py-2">-@giamBadge%</span>
-                                }
-                            }
-                        </div>
-
-                        <div class="product-info">
-                            <div class="small text-muted text-uppercase mb-1">@item.IdLoaiSpNavigation?.TenLoai</div>
-                            <h3 class="product-title">
-                                <a asp-controller="SanPhams" asp-action="Details" asp-route-id="@item.IdSp">@item.TenSp</a>
-                            </h3>
-                            <div class="product-price">
-                                @if (item.IdKmNavigation != null && item.IdKmNavigation.GiaTri > 0)
-                                {
-                                    var giaGoc = item.GiaBan ?? 0;
-                                    var giam = item.IdKmNavigation.GiaTri ?? 0;
-                                    decimal giaMoi;
-                                    if (item.IdKmNavigation.LoaiKm) // LoaiKm=true → Giảm theo số tiền
-                                    {
-                                        giaMoi = Math.Max(giaGoc - giam, 0);
-                                    }
-                                    else // LoaiKm=false → Giảm theo %
-                                    {
-                                        giaMoi = giaGoc * (100 - giam) / 100;
-                                    }
-                                    <span class="text-danger fw-bold">@giaMoi.ToString("#,##0") đ</span>
-                                    <span class="text-muted text-decoration-line-through small ms-2">@giaGoc.ToString("#,##0") đ</span>
-                                }
-                                else
-                                {
-                                    <span>@item.GiaBan?.ToString("#,##0") đ</span>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                cardIndex++;
-            }
-        }
-    </div>
-
-    <div class="text-center mt-5 reveal">
-        <a asp-controller="SanPhams" asp-action="Index" class="btn btn-outline-gold btn-gold-pulse">XEM TOÀN BỘ SẢN PHẨM</a>
-    </div>
-</div>
 
 <!-- ===== ABOUT US - ENHANCED ===== -->
-<section class="py-5 bg-light" id="about">
-    <div class="container py-5">
+<section class="py-3 bg-light" id="about">
+    <div class="container py-3">
         <div class="row align-items-center">
-            <div class="col-md-6 order-md-2 reveal-right">
+            <div class="col-md-6 order-md-2">
                 <div class="about-image-wrapper">
                     <img src="~/images/banner/istockphoto-921788748-612x612.jpg" class="img-fluid shadow-lg rounded" alt="Baker"
                          onerror="this.src='https://images.unsplash.com/photo-1556910103-1c02745a30bf?q=80&w=1000&auto=format&fit=crop'">
                 </div>
             </div>
-            <div class="col-md-6 order-md-1 pe-md-5 reveal-left">
+            <div class="col-md-6 order-md-1 pe-md-5">
                 <span class="fw-bold text-uppercase" style="color: var(--primary-gold); letter-spacing: 3px; font-size: 0.85rem;">Về Chúng Tôi</span>
                 <h2 class="display-5 my-3">Tâm Huyết Của Người Thợ Làm Bánh</h2>
                 <p class="text-muted mb-4">
@@ -254,7 +162,7 @@
                 </p>
 
                 <!-- Counter Animation Row -->
-                <div class="row g-0 mt-4 reveal" style="transition-delay: 0.3s;">
+                <div class="row g-0 mt-4" style="transition-delay: 0.3s;">
                     <div class="col-4 counter-box">
                         <div class="counter-number" data-target="20">0</div>
                         <div class="counter-label">Năm Kinh Nghiệm</div>
@@ -274,16 +182,16 @@
 </section>
 
 <!-- ===== TESTIMONIALS (NEW) ===== -->
-<section class="py-5" style="background: var(--body-bg);">
-    <div class="container py-4">
-        <div class="text-center mb-5 reveal">
+<section class="py-3" style="background: var(--body-bg);">
+    <div class="container py-3">
+        <div class="text-center mb-5">
             <span class="text-uppercase text-muted" style="letter-spacing: 3px; font-size: 0.85rem;">Phản Hồi</span>
             <h2 class="display-5 mt-2">Khách Hàng Nói Gì?</h2>
             <div class="section-divider"></div>
         </div>
 
         <div class="row g-4">
-            <div class="col-md-4 reveal" style="transition-delay: 0.1s;">
+            <div class="col-md-4" style="transition-delay: 0.1s;">
                 <div class="testimonial-card h-100">
                     <div class="quote-icon"><i class="fa-solid fa-quote-left"></i></div>
                     <div class="testimonial-stars mb-3 mt-2">
@@ -325,7 +233,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-4 reveal" style="transition-delay: 0.3s;">
+            <div class="col-md-4" style="transition-delay: 0.3s;">
                 <div class="testimonial-card h-100">
                     <div class="quote-icon"><i class="fa-solid fa-quote-left"></i></div>
                     <div class="testimonial-stars mb-3 mt-2">
@@ -351,8 +259,8 @@
 </section>
 
 <!-- ===== NEWSLETTER - ENHANCED ===== -->
-<section class="py-5 text-center newsletter-section">
-    <div class="container reveal">
+<section class="py-3 text-center newsletter-section">
+    <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-6">
                 <i class="fa-regular fa-envelope fs-1 mb-3" style="color: var(--primary-gold);"></i>
@@ -369,51 +277,190 @@
 
 <!-- ===== INLINE STYLES (Tet Frame) ===== -->
 <style>
-    /* Khung Tết cho logo */
+    /* Khung viền LED 7 màu lấp lánh (thay cho khung Tết) */
     .tet-frame {
         position: relative;
         padding: 10px;
-        background: #fff;
-        border: 2px solid #d00000;
+        background: transparent;
         border-radius: 12px;
-        box-shadow: inset 0 0 0 2px #ffcc00, 0 4px 10px rgba(208, 0, 0, 0.1);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         height: 140px;
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow: hidden;
+        z-index: 1;
+    }
+
+    /* Lớp viền chuyển màu liên tục */
+    .tet-frame::before {
+        content: '';
+        position: absolute;
+        top: -3px; left: -3px; right: -3px; bottom: -3px;
+        z-index: -2;
+        border-radius: 15px;
+        background: linear-gradient(60deg, #f79533, #f37055, #ef4e7b, #a166ab, #5073b8, #1098ad, #07b39b, #6fba82, #f79533);
+        background-size: 300% 300%;
+        animation: rainbow-border 4s alternate infinite;
+    }
+
+    /* Nền trắng bên trong để làm rỗng khung */
+    .tet-frame::after {
+        content: '';
+        position: absolute;
+        top: 2px; left: 2px; right: 2px; bottom: 2px;
+        background: #ffffff;
+        z-index: -1;
+        border-radius: 10px;
+    }
+
+    @@keyframes rainbow-border {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
     }
 
     .brand-link:hover .tet-frame {
-        transform: translateY(-5px);
-        box-shadow: inset 0 0 0 2px #ffeb3b, 0 10px 25px rgba(208, 0, 0, 0.2);
-        border-color: #ff0000;
-        background: #fffaf0;
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 15px 30px rgba(255, 105, 180, 0.4);
+    }
+    
+    .brand-link:hover .tet-frame::before {
+        filter: blur(8px);
+        animation: rainbow-border 2s linear infinite; /* Chớp đổi màu nhanh hơn khi hover */
     }
 
     .brand-logo {
         max-height: 90px;
         width: auto;
         max-width: 90%;
-        filter: grayscale(100%);
-        opacity: 0.8;
         transition: all 0.3s ease;
+        /* Chỉnh lại sáng nhẹ để giữ được màu sắc gốc mà không bị lóe trắng */
+        filter: brightness(1.05) contrast(1.05);
+        z-index: 2;
     }
 
     .brand-link:hover .brand-logo {
-        filter: grayscale(0%);
-        opacity: 1;
-        transform: scale(1.1);
+        transform: scale(1.15);
+        filter: brightness(1.1) contrast(1.1) drop-shadow(0 0 8px rgba(255, 255, 255, 0.7));
     }
 
-    .tet-flower {
+    /* Hiệu ứng chòm sao lấp lánh dạng ngôi sao 5 cánh */
+    .constellation-star {
         position: absolute;
-        font-size: 16px;
-        opacity: 0.8;
+        font-size: 18px; /* Kích thước ngôi sao */
+        z-index: 3;
+        opacity: 0;
+        animation: twinkle 2s infinite ease-in-out alternate;
         pointer-events: none;
     }
 
-    .flower-tl { top: 8px; left: 8px; transform: rotate(-45deg); }
-    .flower-br { bottom: 8px; right: 8px; transform: rotate(135deg); }
+    .constellation-star::before {
+        content: '\2605'; /* Mã Unicode của hình ngôi sao ★ */
+    }
+
+    .star-1 { 
+        top: 10%; left: 12%; 
+        animation-delay: 0s; 
+        color: #ffeb3b; 
+        text-shadow: 0 0 10px #ffeb3b, 0 0 20px #ff9800; 
+    }
+
+    .star-2 { 
+        bottom: 10%; right: 12%; 
+        animation-delay: 0.5s; 
+        color: #00e5ff; 
+        text-shadow: 0 0 10px #00e5ff, 0 0 20px #2979ff; 
+    }
+
+    .star-3 { 
+        top: 20%; right: 15%; 
+        animation-delay: 1s; 
+        color: #ff4081; 
+        text-shadow: 0 0 10px #ff4081, 0 0 20px #f50057; 
+    }
+
+    .star-4 { 
+        bottom: 20%; left: 15%; 
+        animation-delay: 1.5s; 
+        color: #76ff03; 
+        text-shadow: 0 0 10px #76ff03, 0 0 20px #64dd17; 
+    }
+
+    @@keyframes twinkle {
+        0%, 100% { opacity: 0.3; transform: scale(0.6) rotate(0deg); }
+        50% { opacity: 1; transform: scale(1.3) rotate(30deg); }
+    }
+
+    /* ===== THƯƠNG HIỆU NỔI BẬT ===== */
+    .brands-section {
+        background: var(--body-bg);
+    }
+
+    .brand-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        justify-content: center;
+    }
+
+    .brand-link {
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 180px;
+    }
+
+    /* brand-card-item kế thừa .tet-frame (đã có sẵn ở trên) */
+    .brand-card-item {
+        width: 180px;
+        height: 140px;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    /* Overlay tên thương hiệu trượt lên khi hover */
+    .brand-caption {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #ff4d6d;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        text-align: center;
+    }
+
+    .brand-link:hover .brand-caption {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Placeholder khi không có ảnh */
+    .brand-name-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: #555;
+        font-weight: 600;
+        font-size: 0.85rem;
+        gap: 4px;
+        text-align: center;
+        padding: 8px;
+    }
+
+    @@media (max-width: 576px) {
+        .brand-link {
+            width: 140px;
+        }
+        .brand-card-item {
+            width: 140px;
+            height: 110px;
+        }
+    }
 </style>

@@ -71,7 +71,7 @@ namespace WebBanDoNgotV3.Controllers
 
             if (!isFirstTime)
             {
-                var elapsed = DateTime.Now - user.NgayDiemDanh.Value;
+                var elapsed = DateTime.Now - (user.NgayDiemDanh ?? DateTime.Now);
                 if (elapsed.TotalHours < 24)
                 {
                     var left = 24 - elapsed.TotalHours;

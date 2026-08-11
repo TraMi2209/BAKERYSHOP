@@ -299,8 +299,8 @@ footer a:hover {
 /* === HOVER GLOW EFFECT (Product Cards) === */
 .product-card {
     position: relative;
-    overflow: hidden;
 }
+
 
 .product-card::before {
     content: '';
@@ -633,6 +633,54 @@ footer a:hover {
 .about-image-wrapper:hover::before {
     top: -8px;
     left: -8px;
+}
+
+/* === FALLING CAKE EFFECT === */
+.falling-cake {
+    position: fixed;
+    top: -60px;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: cakeFall linear forwards, cakeSway ease-in-out infinite;
+}
+
+@keyframes cakeFall {
+    0% {
+        opacity: 0;
+        transform: translateY(0) translateZ(0);
+    }
+
+    5% {
+        opacity: 0.18;
+    }
+
+    90% {
+        opacity: 0.18;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(calc(100vh + 80px)) translateZ(0);
+    }
+}
+
+@keyframes cakeSway {
+
+    0%,
+    100% {
+        margin-left: 0;
+    }
+
+    25% {
+        margin-left: 15px;
+    }
+
+    75% {
+        margin-left: -15px;
+    }
 }
 
 /* === RESPONSIVE === */

@@ -1,4 +1,4 @@
-﻿// =============================================
+// =============================================
 // site.js – Bakery Shop Global Scripts
 // =============================================
 
@@ -172,4 +172,34 @@
         });
     });
 
+    // -------------------------------------------
+    // 5. GLOBAL JS INTEROP FUNCTIONS
+    // -------------------------------------------
+    window.showToast = function(message) {
+        if (typeof Swal !== 'undefined') {
+            var Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+            Toast.fire({ icon: 'success', title: message, color: '#c5a059' });
+        }
+    };
+
+    window.showLoginWarning = function(returnUrl) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({ 
+                title: 'Bạn chưa đăng nhập', 
+                text: 'Vui lòng đăng nhập để tiếp tục mua sắm!', 
+                icon: 'warning', 
+                showCancelButton: true, 
+                confirmButtonColor: '#c5a059', 
+                cancelButtonColor: '#6c757d', 
+                confirmButtonText: 'Đăng nhập ngay', 
+                cancelButtonText: 'Để sau' 
+            }).then((result) => { 
+                if (result.isConfirmed) { 
+                    window.location.href = '/Account/Login?returnUrl=' + encodeURIComponent(returnUrl); 
+                } 
+            });
+        }
+    };
+
 })();
+

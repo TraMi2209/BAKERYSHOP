@@ -1,0 +1,323 @@
+@using Microsoft.EntityFrameworkCore
+@using WebBanDoNgotV3.Models
+@inject IDbContextFactory<BakeryShopContext> DbFactory
+@inject IJSRuntime JSRuntime
+
+<div class="row">
+    <div class="col-lg-3 mb-5">
+        <div class="pe-lg-4 sticky-top" style="top: 100px; z-index: 10;">
+            <div class="mb-5">
+                <div class="input-group mb-4">
+                    <input type="text" @bind="searchString" @bind:event="oninput" @onkeyup="ApplyFiltersChange" class="form-control rounded-0 border-dark" placeholder="Tìm kiếm bánh...">
+                    <button class="btn btn-dark rounded-0" type="button" @onclick="ApplyFiltersChange"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+
+                <h5 class="fw-bold text-uppercase border-bottom border-2 border-dark pb-2 mb-3" style="font-family: 'Playfair Display', serif;">Mức Giá</h5>
+                <select @bind="priceRange" class="form-select rounded-0 border-dark mb-4 shadow-none" @bind:after="ApplyFiltersChange">
+                    <option value="">Mọi mức giá</option>
+                    <option value="duoi100">Dưới 100.000 đ</option>
+                    <option value="100-300">100.000 đ - 300.000 đ</option>
+                    <option value="tren300">Trên 300.000 đ</option>
+                </select>
+
+                <h5 class="fw-bold text-uppercase border-bottom border-2 border-dark pb-2 mb-3" style="font-family: 'Playfair Display', serif;">Sắp Xếp</h5>
+                <select @bind="sortOrder" class="form-select rounded-0 border-dark mb-4 shadow-none" @bind:after="ApplyFiltersChange">
+                    <option value="">Mới nhất</option>
+                    <option value="gia_tang">Giá: Thấp đến Cao</option>
+                    <option value="gia_giam">Giá: Cao đến Thấp</option>
+                </select>
+            </div>
+
+            <h5 class="fw-bold text-uppercase border-bottom border-2 border-dark pb-2 mb-4" style="font-family: 'Playfair Display', serif;">Danh Mục</h5>
+            <ul class="list-unstyled category-list">
+                <li class="mb-2">
+                    <a href="javascript:void(0)" @onclick="() => SetCategory(null)"
+                        class="d-flex justify-content-between align-items-center py-2 text-decoration-none @(idLoai == null ? "active-cate" : "")">
+                        <span>Tất cả bánh</span>
+                    </a>
+                </li>
+                @if (categories != null)
+                {
+                    foreach (var loai in categories)
+                    {
+                        <li class="mb-2">
+                            <a href="javascript:void(0)" @onclick="() => SetCategory(loai.IdLoaiSp)"
+                                class="d-flex justify-content-between align-items-center py-2 text-decoration-none @(idLoai == loai.IdLoaiSp ? "active-cate" : "")">
+                                <span>@loai.TenLoai</span>
+                            </a>
+                        </li>
+                    }
+                }
+            </ul>
+
+            @if (brands != null && brands.Any())
+            {
+                <h5 class="fw-bold text-uppercase border-bottom border-2 border-dark pb-2 mb-4 mt-4" style="font-family: 'Playfair Display', serif;">Thương Hiệu</h5>
+                <ul class="list-unstyled category-list">
+                    <li class="mb-2">
+                        <a href="javascript:void(0)" @onclick="() => SetBrand(null)"
+                            class="d-flex justify-content-between align-items-center py-2 text-decoration-none @(idTh == null ? "active-cate" : "")">
+                            <span>Tất cả thương hiệu</span>
+                        </a>
+                    </li>
+                    @foreach (var th in brands)
+                    {
+                        <li class="mb-2">
+                            <a href="javascript:void(0)" @onclick="() => SetBrand(th.IdTh)"
+                                class="d-flex justify-content-between align-items-center py-2 text-decoration-none @(idTh == th.IdTh ? "active-cate" : "")">
+                                <span>@th.TenTh</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+            <h3 class="mb-0 fw-bold text-dark" style="font-family: 'Playfair Display', serif;">@currentCategoryName</h3>
+            <span class="text-muted small">Mỗi trang 9 sản phẩm - Tổng @totalProducts sản phẩm</span>
+        </div>
+
+        <div class="row g-4">
+            @if (products == null)
+            {
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-gold" role="status"></div>
+                </div>
+            }
+            else if (products.Any())
+            {
+                @foreach (var item in products)
+                {
+                    var giaGoc = item.GiaBan ?? 0;
+                    var km = item.IdKmNavigation;
+                    decimal giaBan = item.GiaSauKhuyenMai;
+
+
+                    <div class="col-md-4 col-6">
+                        <div class="product-card h-100 position-relative">
+                            <div class="product-img-wrap border">
+                                <img src="@(item.AnhSp ?? "/images/no-image.png")" class="product-img" alt="@item.TenSp" onerror="this.src='https://via.placeholder.com/300'" />
+                                @if (km != null && km.GiaTri > 0)
+                                {
+                                    <div class="position-absolute top-0 start-0 bg-dark text-white px-2 py-1 small fw-bold z-2">
+                                        @(km.LoaiKm == true ? $"-{km.GiaTri?.ToString("#,##0")}đ" : $"-{km.GiaTri}%")
+                                    </div>
+                                }
+                                <div class="product-overlay flex-column">
+                                    <a href="/SanPhams/Details/@item.IdSp" class="btn btn-light rounded-0 px-4 mb-2 fw-bold text-uppercase shadow-sm" style="font-size: 0.8rem;">
+                                        Xem chi tiết
+                                    </a>
+                                    @if (item.SoLuongTon > 0)
+                                    {
+                                        <AddToCartBtn ProductId="@item.IdSp" CssClass="btn btn-gold rounded-0 px-4 fw-bold text-uppercase shadow-sm" Style="font-size: 0.8rem;" Text="Thêm vào giỏ" />
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-secondary rounded-0 px-4 fw-bold text-uppercase shadow-sm disabled" style="font-size: 0.8rem; cursor:not-allowed;" disabled>
+                                            Hết hàng
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                            <div class="product-info text-start pt-3">
+                                <div class="text-muted small text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
+                                    @item.IdLoaiSpNavigation?.TenLoai
+                                </div>
+                                <h5 class="product-title my-1 text-truncate" title="@item.TenSp">
+                                    <a href="/SanPhams/Details/@item.IdSp" class="text-dark fw-bold text-decoration-none">@item.TenSp</a>
+                                </h5>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (km != null && km.GiaTri > 0)
+                                    {
+                                        <span class="product-price text-danger fw-bold fs-5">@giaBan.ToString("#,##0") đ</span>
+                                        <span class="text-muted text-decoration-line-through small">@giaGoc.ToString("#,##0") đ</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="product-price text-dark fw-bold fs-5">@giaBan.ToString("#,##0") đ</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 py-5 text-center">
+                    <i class="fa-solid fa-cookie-bite fs-1 text-muted mb-3 opacity-25"></i>
+                    <h5 class="text-muted fw-light">Rất tiếc, chưa tìm thấy bánh phù hợp.</h5>
+                    <button class="btn btn-outline-dark rounded-0 mt-3 fw-bold" @onclick="ClearFilters">XEM TẤT CẢ</button>
+                </div>
+            }
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <div class="d-flex justify-content-center mt-5">
+                <nav>
+                    <ul class="pagination pagination-md shadow-sm">
+                        <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                            <button class="page-link text-dark" @onclick="() => ChangePage(currentPage - 1)"><i class="fa-solid fa-chevron-left"></i></button>
+                        </li>
+                        @for (int i = 1; i <= totalPages; i++)
+                        {
+                            var pageNumber = i;
+                            <li class="page-item @(currentPage == pageNumber ? "active" : "")">
+                                <button class="page-link @(currentPage == pageNumber ? "bg-dark border-dark text-white" : "text-dark")" @onclick="() => ChangePage(pageNumber)">@pageNumber</button>
+                            </li>
+                        }
+                        <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                            <button class="page-link text-dark" @onclick="() => ChangePage(currentPage + 1)"><i class="fa-solid fa-chevron-right"></i></button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int? InitialCategoryId { get; set; }
+
+    [Parameter]
+    public string? InitialSearchString { get; set; }
+
+    [Parameter]
+    public int? InitialBrandId { get; set; }
+
+    private List<LoaiSp>? categories;
+    private List<ThuongHieu>? brands;
+    private List<SanPham>? products;
+    private string searchString = "";
+    private string priceRange = "";
+    private string sortOrder = "";
+    private int? idLoai;
+    private int? idTh;
+
+    private int currentPage = 1;
+    private int pageSize = 9;
+    private int totalPages = 1;
+    private int totalProducts = 0;
+
+    private string currentCategoryName
+    {
+        get
+        {
+            if (idTh.HasValue)
+                return "Thương hiệu: " + (brands?.FirstOrDefault(b => b.IdTh == idTh)?.TenTh ?? "");
+            if (idLoai.HasValue)
+                return categories?.FirstOrDefault(c => c.IdLoaiSp == idLoai)?.TenLoai ?? "Thực đơn";
+            return "Tất cả bánh";
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        idLoai = InitialCategoryId;
+        idTh = InitialBrandId;
+        searchString = InitialSearchString ?? "";
+        
+        using var context = await DbFactory.CreateDbContextAsync();
+        categories = await context.LoaiSps.AsNoTracking().Where(l => l.TinhTrang == true).ToListAsync();
+        brands = await context.ThuongHieus.AsNoTracking().Where(t => t.TinhTrang == true).ToListAsync();
+        await ApplyFilters();
+    }
+
+    private async Task SetCategory(int? categoryId)
+    {
+        idLoai = categoryId;
+        idTh = null; // reset brand filter
+        searchString = "";
+        await ApplyFiltersChange();
+    }
+
+    private async Task SetBrand(int? brandId)
+    {
+        idTh = brandId;
+        idLoai = null; // reset category filter
+        searchString = "";
+        await ApplyFiltersChange();
+    }
+
+    private async Task ClearFilters()
+    {
+        searchString = "";
+        priceRange = "";
+        sortOrder = "";
+        idLoai = null;
+        idTh = null;
+        await ApplyFiltersChange();
+    }
+
+    private async Task ApplyFiltersChange()
+    {
+        currentPage = 1;
+        await ApplyFilters();
+    }
+
+    private async Task ChangePage(int page)
+    {
+        if (page >= 1 && page <= totalPages && page != currentPage)
+        {
+            currentPage = page;
+            await ApplyFilters();
+            await JSRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
+        }
+    }
+
+    private async Task ApplyFilters()
+    {
+        using var context = await DbFactory.CreateDbContextAsync();
+        var query = context.SanPhams.AsNoTracking()
+            .Include(s => s.IdLoaiSpNavigation)
+            .Include(s => s.IdKmNavigation)
+            .AsQueryable();
+
+        if (idLoai.HasValue)
+            query = query.Where(s => s.IdLoaiSp == idLoai.Value);
+
+        if (idTh.HasValue)
+            query = query.Where(s => s.IdTh == idTh.Value);
+
+        if (!string.IsNullOrEmpty(searchString))
+            query = query.Where(s => s.TenSp != null && s.TenSp.Contains(searchString));
+
+        if (!string.IsNullOrEmpty(priceRange))
+        {
+            if (priceRange == "duoi100") query = query.Where(s => s.GiaBan < 100000);
+            else if (priceRange == "100-300") query = query.Where(s => s.GiaBan >= 100000 && s.GiaBan <= 300000);
+            else if (priceRange == "tren300") query = query.Where(s => s.GiaBan > 300000);
+        }
+
+        switch (sortOrder)
+        {
+            case "gia_tang":
+                query = query.OrderBy(s => s.GiaBan);
+                break;
+            case "gia_giam":
+                query = query.OrderByDescending(s => s.GiaBan);
+                break;
+            default:
+                query = query.OrderByDescending(s => s.IdSp); // "Mới nhất"
+                break;
+        }
+
+        totalProducts = await query.CountAsync();
+        totalPages = (int)Math.Ceiling(totalProducts / (double)pageSize);
+        if (totalPages == 0) totalPages = 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        products = await query
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        InvokeAsync(StateHasChanged);
+    }
+}

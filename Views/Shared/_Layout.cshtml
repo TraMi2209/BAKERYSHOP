@@ -1,11 +1,14 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="~/" />
     <title>@ViewData["Title"] - Tiệm Bánh Ngọt</title>
+    <link rel="icon" type="image/png" href="~/logoweb.png" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
@@ -76,6 +79,418 @@
                 transform: scale(1.1);
                 box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
             }
+
+        /* CSS AUTO-SUGGEST SEARCH "WOW" EFFECT */
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            background: transparent;
+            transition: all 0.4s cubic-bezier(0.68, -0.25, 0.265, 1.25);
+            overflow: hidden;
+            margin-left: auto;
+        }
+        .search-wrapper.active {
+            width: 250px;
+            background: #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #dc3545;
+        }
+        .search-input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 0 40px 0 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            color: #333;
+            font-size: 0.95rem;
+        }
+        .search-wrapper.active .search-input {
+            opacity: 1;
+        }
+        .btn-search-icon {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: #212529;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.25rem;
+        }
+        .search-wrapper.active .btn-search-icon {
+            color: #dc3545;
+        }
+        .search-suggestion-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            text-decoration: none;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border-radius: 6px;
+        }
+        .search-suggestion-item:last-child {
+            border-bottom: none;
+        }
+        .search-suggestion-item:hover {
+            background-color: #fff0f0;
+            transform: translateX(5px);
+        }
+        .search-suggestion-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        .search-suggestion-info {
+            flex-grow: 1;
+            overflow: hidden;
+        }
+        .search-suggestion-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+        }
+        .search-suggestion-price {
+            font-size: 0.85rem;
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .search-suggestion-old-price {
+            font-size: 0.75rem;
+            color: #6c757d;
+            text-decoration: line-through;
+            margin-left: 5px;
+        }
+        #searchSuggestionsContainer.show-suggestions {
+            display: block !important;
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+
+        /* Chibi AI Game UI CSS */
+        .chibi-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 9999;
+            display: flex;
+            align-items: flex-end;
+            gap: 15px;
+        }
+
+        .chibi-icon {
+            width: 85px;
+            height: 85px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(255, 182, 193, 0.6);
+            background-color: #fff0f5;
+            border: 3px solid #ffb6c1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .chibi-icon img {
+            width: 85%;
+            height: 85%;
+            object-fit: contain;
+        }
+
+        .chibi-icon:hover {
+            transform: scale(1.1) !important;
+        }
+
+        .chibi-icon.walking {
+            animation: walk-wobble 0.5s infinite alternate;
+            box-shadow: 0 10px 20px rgba(255, 182, 193, 0.8), 0 0 15px rgba(255, 255, 255, 0.5); /* Thêm bóng phát sáng nhẹ khi đi */
+        }
+
+        .chibi-icon.jumping {
+            animation: jump-sparkle 0.6s cubic-bezier(0.25, 1, 0.5, 1); /* Animation nhảy nảy hơn */
+        }
+
+        @@keyframes walk-wobble {
+            0% { transform: rotate(-8deg) translateY(0); }
+            100% { transform: rotate(8deg) translateY(-5px); } /* Vừa lắc vừa nhún nhẹ */
+        }
+
+        @@keyframes jump-sparkle {
+            0% { transform: translateY(0) scale(1) rotate(0); box-shadow: 0 8px 15px rgba(255, 182, 193, 0.6); }
+            40% { transform: translateY(-40px) scale(1.15) rotate(5deg); box-shadow: 0 25px 30px rgba(255, 182, 193, 0.3), 0 0 30px rgba(255, 255, 255, 0.8); } /* Nhảy cao, phình to, phát sáng */
+            60% { transform: translateY(-40px) scale(1.1) rotate(-5deg); }
+            100% { transform: translateY(0) scale(1) rotate(0); box-shadow: 0 8px 15px rgba(255, 182, 193, 0.6); }
+        }
+
+        .chibi-mini-bubble {
+            position: absolute;
+            top: -55px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            border: 2px solid #ffb6c1;
+            padding: 8px 12px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.85rem;
+            color: #d81b60;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .chibi-mini-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 6px 6px 0;
+            border-style: solid;
+            border-color: #ffb6c1 transparent transparent transparent;
+            display: block;
+            width: 0;
+        }
+        
+        /* Hiệu ứng bong bóng thả tim khi nhảy */
+        @@keyframes floatUp {
+            0% { transform: translate(-50%, 0) scale(0.5); opacity: 1; }
+            50% { transform: translate(-50%, -30px) scale(1.2); opacity: 0.8; }
+            100% { transform: translate(-50%, -60px) scale(1); opacity: 0; }
+        }
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #d81b60;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(255, 182, 193, 0.4);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        .chibi-mini-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 5px;
+            border-style: solid;
+            border-color: #ffb6c1 transparent transparent transparent;
+        }
+
+        .chat-box {
+            display: none;
+            width: 350px;
+            background: #fffafa;
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.2);
+            overflow: hidden;
+            flex-direction: column;
+            border: 2px solid #ffb6c1;
+            border-radius: 20px;
+            transform-origin: bottom left;
+            animation: popUp 0.3s ease-out forwards;
+        }
+
+        @@keyframes popUp {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #ffb6c1 0%, #ffc0cb 100%);
+            color: #fff;
+            border-bottom: 2px solid #ffe4e1;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h5 {
+            margin: 0;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .close-chat {
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        .close-chat:hover {
+            color: #d81b60;
+        }
+
+        .chat-messages {
+            height: 320px;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+        }
+
+        .msg {
+            max-width: 85%;
+            padding: 10px 15px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+            border-radius: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .msg-bot {
+            background: #fff0f5;
+            color: #d81b60;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+            border: 1px solid #ffe4e1;
+        }
+
+        .msg-user {
+            background: #ffb6c1;
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+        
+        .chat-suggestions {
+            padding: 10px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            background: #fffafa;
+            border-top: 1px solid #ffe4e1;
+            scrollbar-width: none;
+        }
+        .chat-suggestions::-webkit-scrollbar {
+            display: none;
+        }
+
+        .suggestion-btn {
+            background: #fff;
+            border: 1px solid #ffb6c1;
+            color: #d81b60;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .suggestion-btn:hover {
+            background: #ffb6c1;
+            color: #fff;
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 12px;
+            background: #fffafa;
+            border-top: 1px solid #ffe4e1;
+        }
+
+        .chat-input {
+            flex-grow: 1;
+            border: 2px solid #ffe4e1;
+            border-radius: 20px;
+            background: #fff;
+            padding: 10px 15px;
+            outline: none;
+            font-weight: 600;
+            color: #333;
+            transition: border-color 0.3s;
+        }
+        .chat-input:focus {
+            border-color: #ffb6c1;
+        }
+
+        .send-btn {
+            background: #ffb6c1;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            color: #fff;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #ff99a8;
+            transform: scale(1.05);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: #fff0f5;
+            padding: 10px 15px;
+            border: 1px solid #ffe4e1;
+            border-radius: 15px 15px 15px 0;
+            margin-bottom: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #ffb6c1;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: blink 1.4s infinite both;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @@keyframes blink {
+            0% { opacity: 0.2; }
+            20% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
     </style>
     @await RenderSectionAsync("Styles", required: false)
 </head>
@@ -101,16 +516,48 @@
                     </ul>
 
                     <div class="d-flex align-items-center gap-3">
-                        <a href="#" class="text-dark fs-5 hover-scale"><i class="fa-solid fa-magnifying-glass"></i></a>
+                        <div class="position-relative search-container" style="height: 40px; display: flex; align-items: center;">
+                            <div class="search-wrapper" id="searchWrapper">
+                                <input type="text" id="txtSearchKeyword" class="search-input" placeholder="Tìm kiếm bánh..." autocomplete="off">
+                                <button type="button" class="btn-search-icon hover-scale" id="btnSearchToggleIcon">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </button>
+                            </div>
+                            
+                            <div id="searchSuggestionsContainer" class="position-absolute bg-white shadow border rounded" style="display: none; top: 120%; right: 0; width: 320px; z-index: 1050; opacity: 0; transform: translateY(-10px); transition: all 0.3s ease;">
+                                <div id="searchSuggestions" class="w-100 bg-white rounded" style="max-height: 400px; overflow-y: auto; padding: 0.5rem;">
+                                    <!-- AJAX Results -->
+                                </div>
+                            </div>
+                        </div>
 
-                        <a asp-controller="GioHang" asp-action="Index" class="position-relative text-dark fs-5 hover-scale">
-                            <i class="fa-solid fa-cart-shopping"></i>
-                            <span id="lblCartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
-                                @(User.Identity.IsAuthenticated ? "!" : "0")
-                            </span>
-                        </a>
+                        <!-- Notification Dropdown -->
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="dropdown">
+                                <a class="position-relative text-dark fs-5 hover-scale" href="#" role="button" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-bell"></i>
+                                    <span id="notifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none border border-light" style="font-size: 0.55rem;">
+                                        0
+                                    </span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-3 p-0" aria-labelledby="notifDropdown" style="width: 320px; max-height: 400px; overflow-y: auto; border-radius: 10px;">
+                                    <li class="p-2 border-bottom d-flex justify-content-between align-items-center bg-light sticky-top rounded-top">
+                                        <span class="fw-bold"><i class="fa-regular fa-bell me-1"></i>Thông báo</span>
+                                        <button id="btnMarkAllRead" class="btn btn-sm btn-link text-decoration-none text-danger p-0" style="font-size: 0.8rem;">Đánh dấu đã đọc</button>
+                                    </li>
+                                    <div id="notifList">
+                                        <li class="p-3 text-center text-muted small">
+                                            <div class="spinner-border spinner-border-sm text-danger" role="status"></div> Đang tải...
+                                        </li>
+                                    </div>
+                                </ul>
+                            </div>
+                        }
 
-                        @if (User.Identity.IsAuthenticated)
+                        <component type="typeof(WebBanDoNgotV3.Components.CartBadge)" render-mode="ServerPrerendered" />
+
+                        @if (User.Identity?.IsAuthenticated == true)
                         {
                             <div class="dropdown">
                                 <a class="btn btn-outline-danger btn-sm rounded-pill dropdown-toggle fw-bold" href="#" role="button" data-bs-toggle="dropdown">
@@ -135,20 +582,7 @@
         </nav>
     </header>
 
-    <div aria-live="polite" aria-atomic="true" class="position-relative">
-        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1050; margin-top: 80px;">
-            @if (TempData["SuccessMessage"] != null)
-            {
-                <div class="toast show bg-success text-white" role="alert" aria-live="assertive" aria-atomic="true">
-                    <div class="toast-header bg-success text-white">
-                        <strong class="me-auto">Thông báo</strong>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
-                    </div>
-                    <div class="toast-body">@TempData["SuccessMessage"]</div>
-                </div>
-            }
-        </div>
-    </div>
+
 
     <main role="main" class="flex-grow-1" style="margin-top: 80px;">
         @RenderBody()
@@ -159,6 +593,38 @@
     <a href="https://m.me/876934865501410" target="_blank" class="messenger-float-btn" title="Chat với chúng tôi qua Messenger">
         <img src="https://upload.wikimedia.org/wikipedia/commons/b/be/Facebook_Messenger_logo_2020.svg" alt="Messenger" width="40" height="40">
     </a>
+
+    <!-- Chibi AI Chat Container -->
+    <div class="chibi-container" id="chibiContainer">
+        <div class="chat-box" id="chibiChatBox">
+            <div class="chat-header">
+                <h5><i class="fa-solid fa-gamepad me-2"></i>CHIBI AI</h5>
+                <span class="close-chat" id="closeChibiChat"><i class="fa-solid fa-xmark"></i></span>
+            </div>
+            <div class="chat-messages" id="chibiChatMessages">
+                <div class="msg msg-bot">Ting ting! 🍰<br>Mình là Chibi ngọt ngào của Bakery Shop đây. Bạn muốn tìm bánh gì nè?</div>
+                <div class="typing-indicator" id="chibiTyping">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+            <div class="chat-suggestions">
+                <button class="suggestion-btn" onclick="sendChibiQuickMsg('Bánh sinh nhật')">Sinh nhật</button>
+                <button class="suggestion-btn" onclick="sendChibiQuickMsg('Khuyến mãi ở đâu?')">Khuyến mãi</button>
+                <button class="suggestion-btn" onclick="sendChibiQuickMsg('Bánh chạy nhất?')">Hot nhất</button>
+                <button class="suggestion-btn" onclick="sendChibiQuickMsg('Socola')">Socola</button>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chibiInput" class="chat-input" placeholder="Hỏi tớ đi..." autocomplete="off">
+                <button class="send-btn" id="sendChibiMsg"><i class="fa-solid fa-caret-right"></i></button>
+            </div>
+        </div>
+        <div style="position: relative;">
+            <div class="chibi-mini-bubble" id="chibiMiniBubble">Xin chào!</div>
+            <div class="chibi-icon" id="chibiIcon" title="Hỏi tớ đi, tớ biết nhiều bánh lắm!">
+                <img src="~/AI_NPC/npcai.png" alt="Chibi AI">
+            </div>
+        </div>
+    </div>
 
     <footer class="bg-dark text-light pt-5 pb-3 mt-5" id="contact">
         <div class="container">
@@ -195,8 +661,43 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="_framework/blazor.server.js"></script>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const Toast = Swal.mixin({
+                    toast: true, position: 'top-end', showConfirmButton: false, timer: 4000,
+                    timerProgressBar: true, didOpen: (toast) => {
+                        toast.onmouseenter = Swal.stopTimer; toast.onmouseleave = Swal.resumeTimer;
+                    }
+                });
+                Toast.fire({ icon: 'success', title: '@Html.Raw(TempData["SuccessMessage"])' });
+            });
+        </script>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const Toast = Swal.mixin({
+                    toast: true, position: 'top-end', showConfirmButton: false, timer: 5000,
+                    timerProgressBar: true, didOpen: (toast) => {
+                        toast.onmouseenter = Swal.stopTimer; toast.onmouseleave = Swal.resumeTimer;
+                    }
+                });
+                Toast.fire({ icon: 'error', title: '@Html.Raw(TempData["ErrorMessage"])' });
+            });
+        </script>
+    }
 
     <script>
+        window.getInputValue = function(id) {
+            var el = document.getElementById(id);
+            return el ? el.value : '';
+        };
+
         // AJAX Add to Cart (giữ inline vì phụ thuộc jQuery + SweetAlert)
         function addToCart(id) {
             $.ajax({
@@ -238,6 +739,362 @@
                 error: function () { Swal.fire('Lỗi', 'Không thể kết nối tới máy chủ', 'error'); }
             });
         }
+
+        $(document).ready(function() {
+            // Notifications logic
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <text>
+                function loadNotifications() {
+                    $.get('/ThongBaos/GetUnread', function(res) {
+                        if (res.success) {
+                            if (res.unreadCount > 0) {
+                                $('#notifBadge').text(res.unreadCount).removeClass('d-none');
+                            } else {
+                                $('#notifBadge').addClass('d-none');
+                            }
+                            
+                            var list = $('#notifList');
+                            list.empty();
+                            if (res.notifications.length > 0) {
+                                $.each(res.notifications, function(i, item) {
+                                    var bgClass = item.daDoc ? '' : 'bg-light';
+                                    var markBold = item.daDoc ? '' : 'fw-bold';
+                                    list.append(`
+                                        <li>
+                                            <a class="dropdown-item p-3 border-bottom text-wrap notif-item ${bgClass}" href="${item.link || '#'}" data-id="${item.idTb}" style="transition:all 0.2s;">
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span class="${markBold} text-danger" style="font-size:0.9rem;"><i class="fa-solid fa-circle-exclamation me-1"></i>${item.tieuDe}</span>
+                                                    <small class="text-muted" style="font-size:0.75rem;">${item.ngayTao}</small>
+                                                </div>
+                                                <div class="small text-muted" style="line-height:1.4;">${item.noiDung}</div>
+                                            </a>
+                                        </li>
+                                    `);
+                                });
+                            } else {
+                                list.append('<li class="p-4 text-center text-muted small"><i class="fa-regular fa-bell-slash fs-3 mb-2 opacity-50"></i><br>Bạn chưa có thông báo nào.</li>');
+                            }
+                        }
+                    });
+                }
+                
+                loadNotifications();
+                setInterval(loadNotifications, 30000); // Tải lại mỗi 30s
+                
+                $(document).on('click', '.notif-item', function(e) {
+                    var id = $(this).data('id');
+                    var href = $(this).attr('href');
+                    if (id) {
+                        $.post('/ThongBaos/MarkAsRead/' + id);
+                    }
+                });
+                
+                $('#btnMarkAllRead').click(function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    $.post('/ThongBaos/MarkAllAsRead', function(res) {
+                        if (res.success) {
+                             loadNotifications();
+                             $('#notifBadge').addClass('d-none');
+                        }
+                    });
+                });
+                </text>
+            }
+
+            // Toggle search box with WOW effect
+            $('#btnSearchToggleIcon').click(function(e) {
+                e.preventDefault();
+                var wrapper = $('#searchWrapper');
+                if (wrapper.hasClass('active')) {
+                    // If active and has text, submit search
+                    var keyword = $('#txtSearchKeyword').val().trim();
+                    if (keyword.length > 0) {
+                        window.location.href = '/SanPhams/Index?searchString=' + encodeURIComponent(keyword);
+                    } else {
+                        // If empty, close wrapper
+                        wrapper.removeClass('active');
+                        $('#searchSuggestionsContainer').removeClass('show-suggestions');
+                        setTimeout(function() {
+                             $('#searchSuggestionsContainer').hide();
+                        }, 300);
+                    }
+                } else {
+                    // Open wrapper
+                    wrapper.addClass('active');
+                    setTimeout(function() {
+                        $('#txtSearchKeyword').focus();
+                    }, 400);
+                }
+            });
+
+            // Hide search box when clicking outside
+            $(document).click(function(e) {
+                if (!$(e.target).closest('.search-container').length) {
+                    $('#searchWrapper').removeClass('active');
+                    $('#searchSuggestionsContainer').removeClass('show-suggestions');
+                    setTimeout(function() {
+                        if(!$('#searchWrapper').hasClass('active')) {
+                            $('#searchSuggestionsContainer').hide();
+                        }
+                    }, 300);
+                }
+            });
+
+            // Handle enter key on search input
+            $('#txtSearchKeyword').keypress(function(e) {
+                if (e.which == 13) {
+                    var keyword = $(this).val().trim();
+                    if (keyword.length > 0) {
+                        window.location.href = '/SanPhams/Index?searchString=' + encodeURIComponent(keyword);
+                    }
+                }
+            });
+
+            // Auto-suggest logic
+            var searchTimeout = null;
+            $('#txtSearchKeyword').keyup(function(e) {
+                if (e.which == 13) return; // Prevent triggering on enter
+                
+                var keyword = $(this).val().trim();
+                clearTimeout(searchTimeout);
+                
+                if (keyword.length < 2) {
+                    $('#searchSuggestionsContainer').removeClass('show-suggestions');
+                    setTimeout(function() {
+                        if(keyword.length < 2) $('#searchSuggestionsContainer').hide();
+                    }, 300);
+                    return;
+                }
+
+                searchTimeout = setTimeout(function() {
+                    $.ajax({
+                        url: '/SanPhams/SearchSuggestions',
+                        type: 'GET',
+                        data: { keyword: keyword },
+                        success: function(data) {
+                            var container = $('#searchSuggestions');
+                            container.empty();
+
+                            if (data && data.length > 0) {
+                                $.each(data, function(index, item) {
+                                    var priceHtml = '';
+                                    if (item.hasKhuyenMai) {
+                                        priceHtml = '<span class="search-suggestion-price">' + item.giaBan.toLocaleString('vi-VN') + ' đ</span>' +
+                                                    '<span class="search-suggestion-old-price">' + item.giaGoc.toLocaleString('vi-VN') + ' đ</span>';
+                                    } else {
+                                        priceHtml = '<span class="search-suggestion-price">' + item.giaBan.toLocaleString('vi-VN') + ' đ</span>';
+                                    }
+
+                                    var html = '<a href="/SanPhams/Details/' + item.idSp + '" class="search-suggestion-item">' +
+                                               '<img src="' + item.anhSp + '" class="search-suggestion-img" alt="' + item.tenSp + '" onerror="this.src=\'https://via.placeholder.com/50\'">' +
+                                               '<div class="search-suggestion-info">' +
+                                               '<div class="search-suggestion-title" title="' + item.tenSp + '">' + item.tenSp + '</div>' +
+                                               '<div>' + priceHtml + '</div>' +
+                                               '</div></a>';
+                                    container.append(html);
+                                });
+                            } else {
+                                container.append('<div class="p-3 text-center text-muted small"><i class="fa-solid fa-cookie-bite fs-4 mb-2 opacity-50"></i><br>Không tìm thấy bánh phù hợp</div>');
+                            }
+                            
+                            $('#searchSuggestionsContainer').show();
+                            // small delay to allow display:block to render before adding opacity/transform class for animation
+                            setTimeout(function() {
+                                $('#searchSuggestionsContainer').addClass('show-suggestions');
+                            }, 10);
+                        },
+                        error: function() {
+                            console.error('Error fetching search suggestions');
+                        }
+                    });
+                }, 300); // 300ms debounce
+            });
+
+            // Chibi AI Logic
+            var $chibiContainer = $('#chibiContainer');
+            var $chibiChatBox = $('#chibiChatBox');
+            var $chibiIcon = $('#chibiIcon');
+            var $closeChibiChat = $('#closeChibiChat');
+            var $chibiChatMessages = $('#chibiChatMessages');
+            var $chibiInput = $('#chibiInput');
+            var $sendChibiMsg = $('#sendChibiMsg');
+            var $chibiTyping = $('#chibiTyping');
+            var $chibiMiniBubble = $('#chibiMiniBubble');
+            var isBotTyping = false;
+
+            // Chibi Game UI Mechanics: Walking + Bouncing
+            var chibiX = 20; // default start left
+            var chibiDirection = 1; // 1 = right, -1 = left
+            var isChatOpen = false;
+            var windowWidth = $(window).width();
+            var maxWalkArea = Math.min(600, windowWidth - 200);
+            var walkInterval;
+            var autoJumpInterval; // Interval tự động nhảy
+
+            $(window).resize(function() {
+                windowWidth = $(window).width();
+                maxWalkArea = Math.min(600, windowWidth - 200);
+            });
+
+            function startWalking() {
+                $chibiIcon.addClass('walking');
+                walkInterval = setInterval(function() {
+                    if (isChatOpen) return;
+                    
+                    chibiX += 1.5 * chibiDirection; // Tăng tốc độ di chuyển một chút
+                    $chibiContainer.css('left', chibiX + 'px');
+                    
+                    if (chibiDirection === 1) {
+                        $chibiIcon.find('img').css('transform', 'scaleX(-1)'); // face right (original is left facing)
+                    } else {
+                        $chibiIcon.find('img').css('transform', 'scaleX(1)'); // face left
+                    }
+
+                    if (chibiX >= maxWalkArea) {
+                        chibiDirection = -1;
+                    } else if (chibiX <= 20) {
+                        chibiDirection = 1;
+                    }
+                }, 20); // Smooth update 50fps
+                
+                // Thiết lập tự động nhảy mỗi 5s khi đang đi bộ
+                clearInterval(autoJumpInterval);
+                autoJumpInterval = setInterval(function() {
+                    if (!isChatOpen && !$chibiIcon.hasClass('jumping')) {
+                        jumpChibi();
+                    }
+                }, 5000);
+            }
+
+            function stopWalking() {
+                clearInterval(walkInterval);
+                clearInterval(autoJumpInterval); // Dừng nhảy tự động khi dừng đi bộ (ví dụ: mở chat)
+                $chibiIcon.removeClass('walking');
+                $chibiIcon.find('img').css('transform', 'scaleX(1)');
+            }
+
+            startWalking(); // Bắt đầu khi load trang
+
+            // Jump animation
+            function jumpChibi() {
+                $chibiIcon.removeClass('walking');
+                $chibiIcon.addClass('jumping');
+                
+                // Tạo hiệu ứng bong bóng/trái tim (tùy chọn, thêm element rồi xoá)
+                var heart = $('<i class="fa-solid fa-heart text-danger position-absolute" style="top: -20px; left: 50%; transform: translateX(-50%); z-index: -1; animation: floatUp 1s ease-out forwards; opacity: 1;"></i>');
+                $chibiIcon.append(heart);
+                
+                // CSS floatUp được thêm ở trên hoặc dưới đây
+                
+                setTimeout(function() {
+                    $chibiIcon.removeClass('jumping');
+                    if (!isChatOpen) $chibiIcon.addClass('walking');
+                    
+                    // Xóa bong bóng hiệu ứng sau 1s
+                    setTimeout(function() { heart.remove(); }, 600);
+                }, 600); // 600ms match với thời gian animation jump-sparkle
+            }
+
+            $chibiIcon.click(function() {
+                jumpChibi();
+
+                if ($chibiChatBox.is(':hidden')) {
+                    $chibiChatBox.css('display', 'flex');
+                    isChatOpen = true;
+                    stopWalking();
+                    $chibiMiniBubble.css('opacity', '0');
+                } else {
+                    $chibiChatBox.hide();
+                    isChatOpen = false;
+                    startWalking();
+                }
+            });
+
+            $closeChibiChat.click(function() {
+                $chibiChatBox.hide();
+                isChatOpen = false;
+                startWalking();
+            });
+
+            // Random Speech Bubble Loop
+            var dialogs = ["Bánh ngọt hông?", "Nhấn vào tớ nè!", "Ui chu choa ngon quá!", "Tuyệt vời ông mặt trời!", "Meo meo~ bánh ngon đây!", "Bánh ngon ngọt ngào nè!"];
+            setInterval(function() {
+                if (!isChatOpen) {
+                    var randText = dialogs[Math.floor(Math.random() * dialogs.length)];
+                    $chibiMiniBubble.text(randText);
+                    $chibiMiniBubble.css('opacity', '1');
+                    
+                    setTimeout(function() {
+                        $chibiMiniBubble.css('opacity', '0');
+                    }, 3000); // Ẩn sau 3s
+                }
+            }, 12000); // Mỗi 12s hiện 1 lần
+
+            function appendMessage(msg, isUser) {
+                var msgClass = isUser ? 'msg-user' : 'msg-bot';
+                
+                var formattedMsg = msg.replace(/\n/g, '<br>');
+                formattedMsg = formattedMsg.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                
+                var msgHtml = '<div class="msg ' + msgClass + '">' + formattedMsg + '</div>';
+                
+                $(msgHtml).insertBefore($chibiTyping);
+                $chibiChatMessages.scrollTop($chibiChatMessages[0].scrollHeight);
+            }
+
+            window.sendChibiQuickMsg = function(text) {
+                if (isBotTyping) return;
+                processChibiMessage(text);
+            };
+
+            function processChibiMessage(text) {
+                if (!text || isBotTyping) return;
+                
+                appendMessage(text, true);
+                $chibiInput.val('');
+                
+                isBotTyping = true;
+                $chibiTyping.show();
+                $chibiChatMessages.scrollTop($chibiChatMessages[0].scrollHeight);
+
+                $.ajax({
+                    url: '/ChatAI/SendMessage',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ message: text }),
+                    success: function(res) {
+                        $chibiTyping.hide();
+                        isBotTyping = false;
+                        
+                        // Nếu đang trò chuyện, nó cũng jump cho sinh động
+                        jumpChibi();
+
+                        if (res.success) {
+                            appendMessage(res.botMessage, false);
+                        } else {
+                            appendMessage("Xin lỗi, mình đang gặp chút sự cố rùi: " + res.message, false);
+                        }
+                    },
+                    error: function() {
+                        $chibiTyping.hide();
+                        isBotTyping = false;
+                        appendMessage("Xin lỗi, hệ thống bị lỗi mạng mất tiêu rùi 🥺", false);
+                    }
+                });
+            }
+
+            $sendChibiMsg.click(function() {
+                processChibiMessage($chibiInput.val().trim());
+            });
+
+            $chibiInput.keypress(function(e) {
+                if (e.which == 13) {
+                    processChibiMessage($(this).val().trim());
+                }
+            });
+        });
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)

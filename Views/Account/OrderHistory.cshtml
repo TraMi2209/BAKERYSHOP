@@ -1,4 +1,4 @@
-﻿@model IEnumerable<WebBanDoNgotV3.Models.HoaDon>
+@model IEnumerable<WebBanDoNgotV3.Models.HoaDon>
 @{
     ViewData["Title"] = "Lịch sử đơn hàng";
 }
@@ -9,13 +9,7 @@
         <div style="width: 60px; height: 3px; background-color: #dc3545; margin: 10px auto;"></div>
     </div>
 
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fa-solid fa-circle-check me-2"></i>@TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
+
 
     @if (Model != null && Model.Any())
     {
@@ -62,10 +56,12 @@
                                         <span class="badge @badgeClass">@item.TinhTrang</span>
                                     </td>
                                     <td class="text-end pe-4">
-                                        <div class="d-flex justify-content-end gap-2">
+                                        <div class="d-flex justify-content-end gap-2 flex-wrap">
                                             <a asp-action="OrderDetails" asp-route-id="@item.IdHd" class="btn btn-sm btn-outline-danger rounded-pill px-3">
                                                 Xem chi tiết
                                             </a>
+
+                                            @* Nút hủy đơn — chỉ khi Chờ xác nhận *@
                                             @if (item.TinhTrang == "Chờ xác nhận")
                                             {
                                                 <form asp-action="CancelOrder" asp-route-id="@item.IdHd" method="post"
@@ -73,6 +69,19 @@
                                                     @Html.AntiForgeryToken()
                                                     <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
                                                         <i class="fa-solid fa-ban me-1"></i>Hủy đơn
+                                                    </button>
+                                                </form>
+                                            }
+
+                                            @* Nút xác nhận đã nhận — chỉ khi Đang giao hàng *@
+                                            @if (item.TinhTrang == "Đang giao hàng")
+                                            {
+                                                <form asp-action="ConfirmReceived" asp-route-id="@item.IdHd" method="post"
+                                                      onsubmit="return confirm('Bạn xác nhận đã nhận được hàng của đơn #MDH-@item.IdHd?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 fw-bold"
+                                                            style="background: linear-gradient(135deg,#22c55e,#16a34a); border:none; box-shadow: 0 3px 12px rgba(34,197,94,0.4);">
+                                                        <i class="fa-solid fa-box-open me-1"></i>Đã nhận được hàng
                                                     </button>
                                                 </form>
                                             }

@@ -1,234 +1,473 @@
-﻿@{
+@{
     ViewData["Title"] = "Tổng quan";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    var tongDoanhThu = (decimal)(ViewBag.TongDoanhThu ?? 0m);
+    var doanhThuThangTruoc = (decimal)(ViewBag.DoanhThuThangTruoc ?? 0m);
+    var growthPct = doanhThuThangTruoc > 0
+        ? Math.Round((tongDoanhThu - doanhThuThangTruoc) / doanhThuThangTruoc * 100, 1)
+        : (tongDoanhThu > 0 ? 100m : 0m);
+    var growthPositive = growthPct >= 0;
 }
 
-<div class="container-fluid">
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Dashboard - Tổng quan</h1>
-        <a href="#" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
-            <i class="fas fa-download fa-sm text-white-50"></i> Xuất báo cáo
+@* ============ SCOPED STYLES ============ *@
+<style>
+    :root {
+        --glass-bg: rgba(255,255,255,0.07);
+        --glass-border: rgba(255,255,255,0.13);
+        --primary: #6c63ff;
+        --accent: #f7971e;
+        --green: #43e97b;
+        --teal: #38f9d7;
+        --pink: #f953c6;
+        --dark-bg: #0f1117;
+    }
+
+    body.admin-3d { background: var(--dark-bg) !important; color: #e8e8e8 !important; }
+
+    .db-wrapper { background: linear-gradient(135deg, #0f1117 0%, #1a1e2e 50%, #0f1117 100%); min-height: 100vh; padding-bottom: 2rem; }
+
+    /* === ANIMATED BACKGROUND === */
+    .db-hero { position: relative; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18; animation: drift 12s ease-in-out infinite alternate; }
+    .orb1 { width: 520px; height: 520px; background: var(--primary); top: -200px; left: -150px; }
+    .orb2 { width: 420px; height: 420px; background: var(--pink); bottom: -180px; right: -100px; animation-delay: -4s; }
+    .orb3 { width: 300px; height: 300px; background: var(--teal); top: 40%; left: 45%;  animation-delay: -8s; }
+    @@keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(40px,30px) scale(1.1); } }
+
+    /* === GLASS CARD === */
+    .glass-card {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+        transition: transform 0.35s ease, box-shadow 0.35s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .glass-card:hover { transform: translateY(-5px) scale(1.01); box-shadow: 0 16px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12); }
+    .glass-card .card-shine {
+        position: absolute; inset: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%);
+        pointer-events: none;
+    }
+
+    /* === KPI CARDS === */
+    .kpi-icon { width: 52px; height: 52px; border-radius: 14px; display:flex; align-items:center; justify-content:center; font-size: 1.4rem; flex-shrink: 0; }
+    .kpi-value { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.55; margin-bottom: 4px; }
+    .kpi-growth { font-size: 0.8rem; font-weight: 600; margin-top: 6px; }
+    .kpi-growth.up   { color: var(--green); }
+    .kpi-growth.down { color: #ff6b6b; }
+
+    .kpi-revenue .kpi-icon { background: linear-gradient(135deg, #6c63ff, #a855f7); }
+    .kpi-orders  .kpi-icon { background: linear-gradient(135deg, #f7971e, #ffd200); }
+    .kpi-products.kpi-icon { background: linear-gradient(135deg, #38f9d7, #43e97b); }
+    .kpi-users   .kpi-icon { background: linear-gradient(135deg, #f953c6, #b91d73); }
+
+    /* === SECTION HEADER === */
+    .section-heading { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.15em; opacity: 0.45; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+    .section-heading::after { content: ''; flex: 1; height: 1px; background: var(--glass-border); }
+
+    /* === CHART CONTAINER === */
+    .chart-wrap { position: relative; width: 100%; }
+
+    /* === STATUS PILLS === */
+    .status-pill { display:flex; align-items:center; justify-content:space-between; padding: 10px 16px; border-radius: 12px; background: rgba(255,255,255,0.04); margin-bottom: 10px; font-size: 0.87rem; }
+    .status-dot  { width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; flex-shrink: 0; }
+    .count-badge { font-weight: 700; font-size: 1.1rem; }
+
+    /* === COUNTER === */
+    .counter { display: inline-block; }
+
+    /* === PAGE TITLE === */
+    .page-title { font-size: 1.8rem; font-weight: 800; background: linear-gradient(90deg, #fff 0%, rgba(255,255,255,0.55) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .page-subtitle { font-size: 0.82rem; opacity: 0.4; letter-spacing: 0.06em; }
+</style>
+
+<div class="db-wrapper db-hero px-2 px-md-0">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    @* ============ PAGE HEADER ============ *@
+    <div class="d-flex align-items-center justify-content-between mb-4 pt-2">
+        <div>
+            <div class="page-title">Dashboard</div>
+            <div class="page-subtitle">@DateTime.Now.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("vi-VN"))</div>
+        </div>
+        <a href="#" class="btn btn-sm px-3 py-2 fw-bold" style="background: linear-gradient(135deg,#6c63ff,#a855f7); color:#fff; border-radius:12px; border:none;">
+            <i class="fas fa-download me-1"></i> Xuất CSV
         </a>
     </div>
 
-    <div class="row">
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-primary shadow h-100 py-2" style="border-left: 5px solid #4e73df;">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                Doanh Thu (Tháng @DateTime.Now.Month)
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                @(ViewBag.TongDoanhThu?.ToString("#,##0") ?? "0") đ
-                            </div>
+    @* ============ KPI ROW ============ *@
+    <div class="row g-3 mb-4">
+        @* --- Doanh thu --- *@
+        <div class="col-6 col-xl-3">
+            <div class="glass-card p-4 kpi-revenue h-100">
+                <div class="card-shine"></div>
+                <div class="d-flex align-items-start gap-3">
+                    <div class="kpi-icon"><i class="fas fa-coins text-white"></i></div>
+                    <div class="flex-fill">
+                        <div class="kpi-label">Doanh thu T@DateTime.Now.Month</div>
+                        <div class="kpi-value">
+                            <span class="counter" data-target="@((long)tongDoanhThu)" data-suffix=" đ">0</span>
                         </div>
-                        <div class="col-auto">
-                            <i class="fas fa-dollar-sign fa-2x text-gray-300" style="color: #dddfeb;"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-success shadow h-100 py-2" style="border-left: 5px solid #1cc88a;">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                Đơn Chờ Xử Lý
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                @(ViewBag.DonMoi ?? 0)
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-clipboard-list fa-2x text-gray-300" style="color: #dddfeb;"></i>
+                        <div class="kpi-growth @(growthPositive ? "up" : "down")">
+                            <i class="fas @(growthPositive ? "fa-arrow-up" : "fa-arrow-down") me-1"></i>@Math.Abs(growthPct)% so tháng trước
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-info shadow h-100 py-2" style="border-left: 5px solid #36b9cc;">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                Tổng Sản Phẩm
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">@(ViewBag.SoSanPham ?? 0)</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-birthday-cake fa-2x text-gray-300" style="color: #dddfeb;"></i>
-                        </div>
+        @* --- Đơn chờ --- *@
+        <div class="col-6 col-xl-3">
+            <div class="glass-card p-4 kpi-orders h-100">
+                <div class="card-shine"></div>
+                <div class="d-flex align-items-start gap-3">
+                    <div class="kpi-icon" style="background:linear-gradient(135deg,#f7971e,#ffd200);"><i class="fas fa-clock text-white"></i></div>
+                    <div class="flex-fill">
+                        <div class="kpi-label">Đơn chờ xử lý</div>
+                        <div class="kpi-value"><span class="counter" data-target="@(ViewBag.DonMoi ?? 0)">0</span></div>
+                        <div class="kpi-growth" style="color:#ffd200;"><i class="fas fa-bell me-1"></i>Cần xử lý ngay</div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-warning shadow h-100 py-2" style="border-left: 5px solid #f6c23e;">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                Khách Hàng
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">@(ViewBag.SoKhachHang ?? 0)</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-users fa-2x text-gray-300" style="color: #dddfeb;"></i>
-                        </div>
+        @* --- Sản phẩm --- *@
+        <div class="col-6 col-xl-3">
+            <div class="glass-card p-4 h-100">
+                <div class="card-shine"></div>
+                <div class="d-flex align-items-start gap-3">
+                    <div class="kpi-icon" style="background:linear-gradient(135deg,#38f9d7,#43e97b);"><i class="fas fa-birthday-cake text-white"></i></div>
+                    <div class="flex-fill">
+                        <div class="kpi-label">Sản phẩm đang bán</div>
+                        <div class="kpi-value" style="color:var(--teal);"><span class="counter" data-target="@(ViewBag.SoSanPham ?? 0)">0</span></div>
+                        <div class="kpi-growth" style="color:var(--green);"><i class="fas fa-check-circle me-1"></i>Đang hoạt động</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* --- Khách hàng --- *@
+        <div class="col-6 col-xl-3">
+            <div class="glass-card p-4 h-100">
+                <div class="card-shine"></div>
+                <div class="d-flex align-items-start gap-3">
+                    <div class="kpi-icon" style="background:linear-gradient(135deg,#f953c6,#b91d73);"><i class="fas fa-users text-white"></i></div>
+                    <div class="flex-fill">
+                        <div class="kpi-label">Khách hàng</div>
+                        <div class="kpi-value" style="color:var(--pink);"><span class="counter" data-target="@(ViewBag.SoKhachHang ?? 0)">0</span></div>
+                        <div class="kpi-growth" style="color:#f953c6;"><i class="fas fa-user-check me-1"></i>Thành viên hệ thống</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-xl-8 col-lg-7 mb-4">
-            <div class="card shadow h-100">
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h6 class="m-0 font-weight-bold" style="color: #4e73df;">Doanh thu theo từng tháng (Năm @DateTime.Now.Year)</h6>
-                </div>
-                <div class="card-body">
-                    <div class="chart-area" style="height: 300px; width: 100%;">
-                        <canvas id="revenueChart"></canvas>
-                    </div>
+    @* ============ CHARTS ROW 1 ============ *@
+    <div class="row g-3 mb-4">
+        @* --- Biểu đồ doanh thu 12 tháng (Bar 3D) --- *@
+        <div class="col-lg-8">
+            <div class="glass-card p-4 h-100">
+                <div class="card-shine"></div>
+                <div class="section-heading"><i class="fas fa-chart-bar me-2" style="color:var(--primary)"></i>Doanh thu theo tháng (Năm @DateTime.Now.Year)</div>
+                <div class="chart-wrap" style="height:280px;">
+                    <canvas id="barChart"></canvas>
                 </div>
             </div>
         </div>
 
-        <div class="col-xl-4 col-lg-5 mb-4">
-            <div class="card shadow h-100">
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h6 class="m-0 font-weight-bold" style="color: #1cc88a;">Top 5 Bánh bán chạy nhất</h6>
+        @* --- Biểu đồ Trạng thái đơn hàng --- *@
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+                <div class="card-shine"></div>
+                <div class="section-heading"><i class="fas fa-chart-pie me-2" style="color:var(--accent)"></i>Phân phối đơn hàng</div>
+                <div class="chart-wrap d-flex justify-content-center" style="height:200px;">
+                    <canvas id="statusChart"></canvas>
                 </div>
-                <div class="card-body d-flex justify-content-center align-items-center">
-                    @if (ViewBag.TopProductNames != null && ((List<string>)ViewBag.TopProductNames).Count > 0)
-                    {
-                        <div class="chart-pie w-100" style="height: 300px;">
-                            <canvas id="topProductsChart"></canvas>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="text-center text-muted">
-                            <i class="fas fa-box-open fa-3x mb-3 text-gray-300"></i>
-                            <p>Chưa có dữ liệu bán hàng</p>
-                        </div>
-                    }
+                <div class="mt-3">
+                    <div class="status-pill"><span><span class="status-dot" style="background:#ffd200;display:inline-block;"></span>Chờ xác nhận</span><span class="count-badge" style="color:#ffd200;">@(ViewBag.DonChoXacNhan ?? 0)</span></div>
+                    <div class="status-pill"><span><span class="status-dot" style="background:#6c63ff;display:inline-block;"></span>Đã xác nhận</span><span class="count-badge" style="color:#6c63ff;">@(ViewBag.DonDaXacNhan ?? 0)</span></div>
+                    <div class="status-pill"><span><span class="status-dot" style="background:#38f9d7;display:inline-block;"></span>Đang giao</span><span class="count-badge" style="color:#38f9d7;">@(ViewBag.DonDangGiao ?? 0)</span></div>
+                    <div class="status-pill"><span><span class="status-dot" style="background:#43e97b;display:inline-block;"></span>Thành công</span><span class="count-badge" style="color:#43e97b;">@(ViewBag.DonThanhCong ?? 0)</span></div>
+                    <div class="status-pill"><span><span class="status-dot" style="background:#ff6b6b;display:inline-block;"></span>Đã hủy</span><span class="count-badge" style="color:#ff6b6b;">@(ViewBag.DonDaHuy ?? 0)</span></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow h-100">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold" style="color: #4e73df;">Chào mừng trở lại!</h6>
-                </div>
-                <div class="card-body">
-                    <div class="text-center">
-                        <img class="img-fluid px-3 px-sm-4 mt-3 mb-4" style="width: 15rem;"
-                             src="https://cdn-icons-png.flaticon.com/512/2829/2829768.png" alt="...">
-                    </div>
-                    <p class="text-center">Hệ thống quản lý tiệm bánh ngọt Bakery Shop. Chúc bạn một ngày làm việc hiệu quả!</p>
+    @* ============ CHARTS ROW 2 ============ *@
+    <div class="row g-3">
+        @* --- Line chart doanh thu từng ngày --- *@
+        <div class="col-lg-8">
+            <div class="glass-card p-4 h-100">
+                <div class="card-shine"></div>
+                <div class="section-heading"><i class="fas fa-chart-line me-2" style="color:var(--teal)"></i>Doanh thu theo ngày (Tháng @DateTime.Now.Month)</div>
+                <div class="chart-wrap" style="height:260px;">
+                    <canvas id="lineChart"></canvas>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow h-100">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold" style="color: #4e73df;">Trạng thái hệ thống</h6>
-                </div>
-                <div class="card-body">
-                    <h4 class="small font-weight-bold">Nhập kho nguyên liệu <span class="float-end">20%</span></h4>
-                    <div class="progress mb-4">
-                        <div class="progress-bar bg-danger" role="progressbar" style="width: 20%"></div>
+        @* --- Top sản phẩm --- *@
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+                <div class="card-shine"></div>
+                <div class="section-heading"><i class="fas fa-trophy me-2" style="color:#ffd200"></i>Top 5 bán chạy nhất</div>
+                @if (ViewBag.TopProductNames != null && ((List<string>)ViewBag.TopProductNames).Count > 0)
+                {
+                    <div class="chart-wrap d-flex justify-content-center mb-2" style="height:200px;">
+                        <canvas id="doughnutChart"></canvas>
                     </div>
-                    <h4 class="small font-weight-bold">Xử lý đơn hàng <span class="float-end">40%</span></h4>
-                    <div class="progress mb-4">
-                        <div class="progress-bar bg-warning" role="progressbar" style="width: 40%"></div>
-                    </div>
-                    <h4 class="small font-weight-bold">Cập nhật sản phẩm mới <span class="float-end">Hoàn thành!</span></h4>
-                    <div class="progress mb-4">
-                        <div class="progress-bar bg-success" role="progressbar" style="width: 100%"></div>
-                    </div>
-                </div>
+                }
+                else
+                {
+                    <div class="text-center text-muted py-5"><i class="fas fa-box-open fa-3x mb-3 d-block" style="opacity:0.25;"></i>Chưa có dữ liệu</div>
+                }
             </div>
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
-    <script>
-        // --- 1. BIỂU ĐỒ DOANH THU (CỘT) ---
-        const revCtx = document.getElementById('revenueChart');
-        if(revCtx) {
-            const revenueData = @Html.Raw(Json.Serialize(ViewBag.RevenueByMonth));
-            new Chart(revCtx.getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'],
-                    datasets: [{
-                        label: 'Doanh thu (VNĐ)',
-                        data: revenueData,
-                        backgroundColor: '#4e73df',
-                        hoverBackgroundColor: '#2e59d9',
-                        borderColor: '#4e73df',
-                        borderWidth: 1,
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    responsive: true,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { callback: function(value) { return value.toLocaleString() + ' đ'; } }
-                        }
+<script>
+// ===================================================================
+// ANIMATED COUNTER
+// ===================================================================
+document.querySelectorAll('.counter').forEach(el => {
+    const target = parseInt(el.dataset.target) || 0;
+    const suffix = el.dataset.suffix || '';
+    const isLarge = target > 10000;
+    const duration = 1600;
+    let start = null;
+
+    function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function step(ts) {
+        if (!start) start = ts;
+        const prog = Math.min((ts - start) / duration, 1);
+        const val = Math.round(easeOut(prog) * target);
+        if (isLarge) {
+            el.textContent = val.toLocaleString('vi-VN') + suffix;
+        } else {
+            el.textContent = val + suffix;
+        }
+        if (prog < 1) requestAnimationFrame(step);
+    }
+    setTimeout(() => requestAnimationFrame(step), 300);
+});
+
+// ===================================================================
+// SHARED CHART DEFAULTS
+// ===================================================================
+Chart.defaults.color = 'rgba(255,255,255,0.5)';
+Chart.defaults.font.family = "'Inter', 'Mulish', sans-serif";
+
+const PALETTE = ['#6c63ff','#f7971e','#38f9d7','#f953c6','#43e97b','#ff6b6b','#ffd200'];
+
+// ===================================================================
+// 1. BAR CHART – Doanh thu 12 tháng
+// ===================================================================
+(function() {
+    const ctx = document.getElementById('barChart');
+    if (!ctx) return;
+    const data = @Html.Raw(Json.Serialize(ViewBag.RevenueByMonth));
+    const labels = ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+
+    const gradient = ctx.getContext('2d').createLinearGradient(0,0,0,300);
+    gradient.addColorStop(0, 'rgba(108,99,255,0.85)');
+    gradient.addColorStop(1, 'rgba(108,99,255,0.15)');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Doanh thu',
+                data,
+                backgroundColor: gradient,
+                hoverBackgroundColor: 'rgba(168,85,247,0.9)',
+                borderColor: 'rgba(108,99,255,0.8)',
+                borderWidth: 1.5,
+                borderRadius: 8,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            animation: { duration: 1200, easing: 'easeInOutQuart' },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(15,17,23,0.9)',
+                    borderColor: 'rgba(108,99,255,0.5)',
+                    borderWidth: 1,
+                    padding: 12,
+                    callbacks: {
+                        label: ctx => ' ' + ctx.parsed.y.toLocaleString('vi-VN') + ' đ'
                     }
                 }
-            });
-        }
-
-        // --- 2. BIỂU ĐỒ TOP SẢN PHẨM (TRÒN) ---
-        const topCtxElement = document.getElementById('topProductsChart');
-        if (topCtxElement) {
-            const productNames = @Html.Raw(Json.Serialize(ViewBag.TopProductNames));
-            const productQuantities = @Html.Raw(Json.Serialize(ViewBag.TopProductQuantities));
-
-            new Chart(topCtxElement.getContext('2d'), {
-                type: 'doughnut',
-                data: {
-                    labels: productNames,
-                    datasets: [{
-                        data: productQuantities,
-                        backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'],
-                        hoverBackgroundColor: ['#2e59d9', '#17a673', '#2c9faf', '#dda20a', '#be2617'],
-                        hoverBorderColor: "rgba(234, 236, 244, 1)",
-                    }]
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    responsive: true,
-                    plugins: {
-                        legend: { position: 'bottom', labels: { boxWidth: 12 } }
-                    },
-                    cutout: '70%' // Làm cho lõi vòng tròn rỗng to ra cho giống template chuẩn
+            },
+            scales: {
+                x: { grid: { color: 'rgba(255,255,255,0.04)' }, border: { display: false } },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.04)' },
+                    border: { display: false },
+                    beginAtZero: true,
+                    ticks: { callback: v => v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v.toLocaleString('vi-VN') }
                 }
-            });
+            }
         }
-    </script>
+    });
+})();
+
+// ===================================================================
+// 2. DOUGHNUT – Trạng thái đơn hàng
+// ===================================================================
+(function() {
+    const ctx = document.getElementById('statusChart');
+    if (!ctx) return;
+    const data = [
+        @(ViewBag.DonChoXacNhan ?? 0),
+        @(ViewBag.DonDaXacNhan ?? 0),
+        @(ViewBag.DonDangGiao ?? 0),
+        @(ViewBag.DonThanhCong ?? 0),
+        @(ViewBag.DonDaHuy ?? 0)
+    ];
+    const labels = ['Chờ xác nhận','Đã xác nhận','Đang giao','Thành công','Đã hủy'];
+    const colors = ['#ffd200','#6c63ff','#38f9d7','#43e97b','#ff6b6b'];
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data, backgroundColor: colors, borderColor: 'rgba(255,255,255,0.08)', borderWidth: 2, hoverOffset: 12 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            cutout: '72%',
+            animation: { animateRotate: true, duration: 1400 },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(15,17,23,0.9)',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1,
+                    callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed }
+                }
+            }
+        }
+    });
+})();
+
+// ===================================================================
+// 3. LINE CHART – Doanh thu từng ngày trong tháng
+// ===================================================================
+(function() {
+    const ctx = document.getElementById('lineChart');
+    if (!ctx) return;
+    const data = @Html.Raw(Json.Serialize(ViewBag.RevenueByDay));
+    const days = @(ViewBag.DaysInMonth ?? 30);
+    const labels = Array.from({length: days}, (_,i) => (i+1).toString());
+
+    const g = ctx.getContext('2d');
+    const grad = g.createLinearGradient(0,0,0,260);
+    grad.addColorStop(0, 'rgba(56,249,215,0.35)');
+    grad.addColorStop(1, 'rgba(56,249,215,0.01)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Doanh thu',
+                data,
+                fill: true,
+                backgroundColor: grad,
+                borderColor: '#38f9d7',
+                borderWidth: 2.5,
+                pointRadius: 4,
+                pointBackgroundColor: '#38f9d7',
+                pointBorderColor: 'rgba(15,17,23,0.8)',
+                pointBorderWidth: 2,
+                pointHoverRadius: 7,
+                tension: 0.45
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            animation: { duration: 1400, easing: 'easeInOutCubic' },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(15,17,23,0.9)',
+                    borderColor: 'rgba(56,249,215,0.4)',
+                    borderWidth: 1,
+                    callbacks: { label: ctx => ' ' + ctx.parsed.y.toLocaleString('vi-VN') + ' đ' }
+                }
+            },
+            scales: {
+                x: { grid: { color: 'rgba(255,255,255,0.04)' }, border: { display: false } },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.04)' },
+                    border: { display: false },
+                    beginAtZero: true,
+                    ticks: { callback: v => v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v.toLocaleString('vi-VN') }
+                }
+            }
+        }
+    });
+})();
+
+// ===================================================================
+// 4. DOUGHNUT – Top sản phẩm
+// ===================================================================
+(function() {
+    const ctx = document.getElementById('doughnutChart');
+    if (!ctx) return;
+    const names = @Html.Raw(Json.Serialize(ViewBag.TopProductNames ?? new List<string>()));
+    const qty   = @Html.Raw(Json.Serialize(ViewBag.TopProductQuantities ?? new List<int>()));
+
+    new Chart(ctx, {
+        type: 'polarArea',
+        data: {
+            labels: names,
+            datasets: [{
+                data: qty,
+                backgroundColor: PALETTE.slice(0,names.length).map(c => c + 'bb'),
+                borderColor: PALETTE.slice(0,names.length),
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            animation: { animateRotate: true, duration: 1500 },
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, color: 'rgba(255,255,255,0.6)', font: { size: 11 } } },
+                tooltip: {
+                    backgroundColor: 'rgba(15,17,23,0.9)',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1
+                }
+            },
+            scales: {
+                r: {
+                    ticks: { display: false },
+                    grid: { color: 'rgba(255,255,255,0.06)' }
+                }
+            }
+        }
+    });
+})();
+</script>
+
+<script>
+// Force dark theme on admin body when on this page
+document.body.classList.add('admin-3d');
+</script>
 }

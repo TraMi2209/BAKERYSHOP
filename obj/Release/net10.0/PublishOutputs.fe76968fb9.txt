@@ -8,6 +8,9 @@ D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\obj\Release\net10.0\PubTmp\Out\WebBanDo
 D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\obj\Release\net10.0\PubTmp\Out\Azure.Core.dll
 D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\obj\Release\net10.0\PubTmp\Out\Azure.Identity.dll
 D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\obj\Release\net10.0\PubTmp\Out\BCrypt.Net-Next.dll
+D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\obj\Release\net10.0\PubTmp\Out\Cloudinary.dll
+D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\obj\Release\net10.0\PubTmp\Out\CloudinaryDotNet.dll
+D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\obj\Release\net10.0\PubTmp\Out\GenerativeAI.dll
 D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\obj\Release\net10.0\PubTmp\Out\Humanizer.dll
 D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\obj\Release\net10.0\PubTmp\Out\Microsoft.AspNetCore.Razor.Language.dll
 D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\obj\Release\net10.0\PubTmp\Out\Microsoft.Bcl.AsyncInterfaces.dll

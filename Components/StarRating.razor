@@ -1,0 +1,119 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.EntityFrameworkCore
+@using System.Security.Claims
+@using WebBanDoNgotV3.Models
+@inject IDbContextFactory<BakeryShopContext> DbFactory
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JSRuntime
+@inject NavigationManager NavigationManager
+
+<div class="modal-body p-4">
+    <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+        <img src="@(AnhSp ?? "/images/no-image.png")" width="60" height="60" class="rounded border me-3 object-fit-cover" onerror="this.src='/images/no-image.png'" />
+        <h6 class="fw-bold mb-0">@TenSp</h6>
+    </div>
+
+    @if (isSubmitted)
+    {
+        <div class="alert alert-success text-center">
+            <i class="fa-solid fa-circle-check fs-2 text-success mb-2"></i>
+            <p class="mb-0 fw-bold">Cảm ơn bạn đã đánh giá!</p>
+        </div>
+    }
+    else
+    {
+        <div class="mb-4 text-center">
+            <label class="form-label text-muted small text-uppercase">Chất lượng sản phẩm</label><br />
+            <div class="rating-stars text-warning fs-1" style="cursor:pointer;" @onmouseout="() => hoverRating = 0">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    int starValue = i;
+                    <i class="@((starValue <= (hoverRating > 0 ? hoverRating : rating)) ? "fa-solid" : "fa-regular") fa-star"
+                       @onmouseover="() => hoverRating = starValue"
+                       @onclick="() => rating = starValue"></i>
+                }
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label text-muted small text-uppercase">Chia sẻ thêm</label>
+            <textarea @bind="comment" class="form-control shadow-none rounded-0 border-secondary" rows="3" placeholder="Hãy chia sẻ cảm nhận của bạn về sản phẩm này nhé..." required></textarea>
+        </div>
+    }
+</div>
+
+@if (!isSubmitted)
+{
+    <div class="modal-footer border-0 bg-light">
+        <button type="button" class="btn btn-secondary rounded-0" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-gold text-white rounded-0 px-4" style="background-color: #c5a059;" @onclick="SubmitReview" disabled="@isSubmitting">
+            @if (isSubmitting)
+            {
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            }
+            Gửi đánh giá
+        </button>
+    </div>
+}
+else
+{
+    <div class="modal-footer border-0 bg-light">
+        <button type="button" class="btn btn-secondary rounded-0" data-bs-dismiss="modal" @onclick="CloseAndRefresh">Đóng</button>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int IdSp { get; set; }
+
+    [Parameter]
+    public int IdHd { get; set; }
+
+    [Parameter]
+    public string? TenSp { get; set; }
+
+    [Parameter]
+    public string? AnhSp { get; set; }
+
+    private int rating = 5;
+    private int hoverRating = 0;
+    private string comment = "";
+    private bool isSubmitting = false;
+    private bool isSubmitted = false;
+
+    private async Task SubmitReview()
+    {
+        if (string.IsNullOrWhiteSpace(comment))
+        {
+            await JSRuntime.InvokeVoidAsync("alert", "Vui lòng nhập bình luận!");
+            return;
+        }
+
+        isSubmitting = true;
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var userIdStr = authState.User.FindFirst("IdUser")?.Value;
+        if (!int.TryParse(userIdStr, out int userId)) return;
+
+        var dg = new DanhGia
+        {
+            IdSp = IdSp,
+            IdUser = userId,
+            SoSao = rating,
+            BinhLuan = comment,
+            NgayDanhGia = DateTime.Now
+        };
+
+        using var context = await DbFactory.CreateDbContextAsync();
+        context.DanhGia.Add(dg);
+        await context.SaveChangesAsync();
+
+        isSubmitted = true;
+        isSubmitting = false;
+    }
+
+    private void CloseAndRefresh()
+    {
+        NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+    }
+}

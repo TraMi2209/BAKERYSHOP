@@ -1,12 +1,296 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Admin Bakery</title>
+    <link rel="icon" type="image/png" href="~/logoweb.png" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="~/css/admin-layout.css" rel="stylesheet" />
+    <style>
+        /* Chibi AI Game UI CSS for Admin */
+        .chibi-admin-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            align-items: flex-end;
+            gap: 15px;
+            flex-direction: row-reverse;
+        }
+
+        .chibi-admin-icon {
+            width: 85px;
+            height: 85px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0, 123, 255, 0.4);
+            background-color: #f0f8ff;
+            border: 3px solid #007bff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .chibi-admin-icon img {
+            width: 85%;
+            height: 85%;
+            object-fit: contain;
+        }
+
+        .chibi-admin-icon:hover {
+            transform: scale(1.1) !important;
+        }
+
+        .chibi-admin-icon.walking {
+            animation: admin-walk-wobble 0.5s infinite alternate;
+            box-shadow: 0 10px 20px rgba(0, 123, 255, 0.6), 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .chibi-admin-icon.jumping {
+            animation: admin-jump-sparkle 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        @@keyframes admin-walk-wobble {
+            0% { transform: rotate(-8deg) translateY(0); }
+            100% { transform: rotate(8deg) translateY(-5px); }
+        }
+
+        @@keyframes admin-jump-sparkle {
+            0% { transform: translateY(0) scale(1) rotate(0); box-shadow: 0 8px 15px rgba(0, 123, 255, 0.4); }
+            40% { transform: translateY(-40px) scale(1.15) rotate(-5deg); box-shadow: 0 25px 30px rgba(0, 123, 255, 0.2), 0 0 30px rgba(0, 123, 255, 0.6); }
+            60% { transform: translateY(-40px) scale(1.1) rotate(5deg); }
+            100% { transform: translateY(0) scale(1) rotate(0); box-shadow: 0 8px 15px rgba(0, 123, 255, 0.4); }
+        }
+
+        .admin-mini-bubble {
+            position: absolute;
+            top: -55px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            border: 2px solid #007bff;
+            padding: 8px 12px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #007bff;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .admin-mini-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 6px 6px 0;
+            border-style: solid;
+            border-color: #007bff transparent transparent transparent;
+            display: block;
+            width: 0;
+        }
+
+        .admin-chat-box {
+            display: none;
+            width: 350px;
+            background: #f8fbff;
+            box-shadow: 0 10px 25px rgba(0, 123, 255, 0.2);
+            overflow: hidden;
+            flex-direction: column;
+            border: 2px solid #007bff;
+            border-radius: 20px;
+            transform-origin: bottom right;
+            animation: adminPopUp 0.3s ease-out forwards;
+        }
+
+        @@keyframes adminPopUp {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .admin-chat-header {
+            background: linear-gradient(135deg, #007bff 0%, #3395ff 100%);
+            color: #fff;
+            border-bottom: 2px solid #cce5ff;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-chat-header h5 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .admin-close-chat {
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        .admin-close-chat:hover {
+            color: #ffcccc;
+        }
+
+        .admin-chat-messages {
+            height: 320px;
+            padding: 15px;
+            overflow-y: auto;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .admin-msg {
+            max-width: 85%;
+            padding: 10px 15px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+            border-radius: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .admin-msg-bot {
+            background: #e6f2ff;
+            color: #0056b3;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+            border: 1px solid #cce5ff;
+        }
+
+        .admin-msg-user {
+            background: #007bff;
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+
+        .admin-chat-suggestions {
+            padding: 10px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            background: #f8fbff;
+            border-top: 1px solid #cce5ff;
+            scrollbar-width: none;
+        }
+        .admin-chat-suggestions::-webkit-scrollbar {
+            display: none;
+        }
+
+        .admin-suggestion-btn {
+            background: #fff;
+            border: 1px solid #007bff;
+            color: #007bff;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .admin-suggestion-btn:hover {
+            background: #007bff;
+            color: #fff;
+        }
+
+        .admin-chat-input-area {
+            display: flex;
+            padding: 12px;
+            background: #f8fbff;
+            border-top: 1px solid #cce5ff;
+        }
+
+        .admin-chat-input {
+            flex-grow: 1;
+            border: 2px solid #cce5ff;
+            border-radius: 20px;
+            background: #fff;
+            padding: 10px 15px;
+            outline: none;
+            font-weight: 600;
+            color: #333;
+            transition: border-color 0.3s;
+        }
+        .admin-chat-input:focus {
+            border-color: #007bff;
+        }
+
+        .admin-send-btn {
+            background: #007bff;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            color: #fff;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .admin-send-btn:hover {
+            background: #0056b3;
+            transform: scale(1.05);
+        }
+
+        .admin-typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: #e6f2ff;
+            padding: 10px 15px;
+            border: 1px solid #cce5ff;
+            border-radius: 15px 15px 15px 0;
+            margin-bottom: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .admin-typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #007bff;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: adminBlink 1.4s infinite both;
+        }
+
+        .admin-typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .admin-typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @@keyframes adminBlink {
+            0% { opacity: 0.2; }
+            20% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+
+        @@keyframes floatUp {
+            0% { transform: translate(-50%, 0) scale(0.5) rotate(0deg); opacity: 1; }
+            50% { transform: translate(-50%, -30px) scale(1.2) rotate(15deg); opacity: 0.8; }
+            100% { transform: translate(-50%, -60px) scale(1) rotate(-15deg); opacity: 0; }
+        }
+    </style>
 </head>
 <body>
     <div id="wrapper">
@@ -14,7 +298,7 @@
             <div class="sidebar-heading">
                 <i class="fa-solid fa-cake-candles"></i> Bakery Admin
             </div>
-            <div class="list-group list-group-flush mt-3">
+            <div class="list-group mt-2 px-2">
                 <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="list-group-item list-group-item-action">
                     <i class="fa-solid fa-gauge"></i> Tổng quan
                 </a>
@@ -40,6 +324,10 @@
                 </a>
                 <a asp-area="Admin" asp-controller="KhuyenMais" asp-action="Index" class="list-group-item list-group-item-action">
                     <i class="fa-solid fa-ticket"></i> Khuyến Mãi
+                </a>
+
+                <a asp-area="Admin" asp-controller="DanhGias" asp-action="Index" class="list-group-item list-group-item-action">
+                    <i class="fa-solid fa-comments"></i> Quản lý Đánh giá
                 </a>
 
                 <a asp-area="Admin" asp-controller="HoaDons" asp-action="Index" class="list-group-item list-group-item-action">
@@ -102,7 +390,216 @@
                 $(this).addClass('active');
             }
         });
+
+        // Admin AI Logic
+        $(document).ready(function() {
+            var $adminChatBox = $('#adminChatBox');
+            var $chibiAdminIcon = $('#chibiAdminIcon');
+            var $closeAdminChat = $('#closeAdminChat');
+            var $adminChatMessages = $('#adminChatMessages');
+            var $adminChatInput = $('#adminChatInput');
+            var $sendAdminMsg = $('#sendAdminMsg');
+            var $adminTyping = $('#adminTyping');
+            var $adminMiniBubble = $('#adminMiniBubble');
+            var isAdminBotTyping = false;
+            var isAdminChatOpen = false;
+
+            // Admin Game UI Flow
+            var adminChibiX = 20; 
+            var adminChibiDirection = 1; 
+            var adminWindowWidth = $(window).width() - 280; // Trừ đi sidebar admin (khoảng 250px)
+            var adminMaxWalkArea = Math.min(500, adminWindowWidth);
+            var adminWalkInterval;
+            var adminAutoJumpInterval;
+
+            $(window).resize(function() {
+                adminWindowWidth = $(window).width() - 280;
+                adminMaxWalkArea = Math.min(500, adminWindowWidth);
+            });
+
+            function startAdminWalking() {
+                $chibiAdminIcon.addClass('walking');
+                adminWalkInterval = setInterval(function() {
+                    if (isAdminChatOpen) return;
+                    
+                    adminChibiX += 1.5 * adminChibiDirection;
+                    $('#chibiAdminContainer').css('right', (adminChibiX) + 'px');
+                    
+                    if (adminChibiDirection === 1) {
+                        $chibiAdminIcon.find('img').css('transform', 'scaleX(1)'); // Hướng đi mặc định sang trái (right to left)
+                    } else {
+                        $chibiAdminIcon.find('img').css('transform', 'scaleX(-1)'); 
+                    }
+
+                    if (adminChibiX >= adminMaxWalkArea) {
+                        adminChibiDirection = -1;
+                    } else if (adminChibiX <= 20) {
+                        adminChibiDirection = 1;
+                    }
+                }, 20);
+                
+                clearInterval(adminAutoJumpInterval);
+                adminAutoJumpInterval = setInterval(function() {
+                    if (!isAdminChatOpen && !$chibiAdminIcon.hasClass('jumping')) {
+                        jumpAdminChibi();
+                    }
+                }, 5000);
+            }
+
+            function stopAdminWalking() {
+                clearInterval(adminWalkInterval);
+                clearInterval(adminAutoJumpInterval); 
+                $chibiAdminIcon.removeClass('walking');
+                $chibiAdminIcon.find('img').css('transform', 'scaleX(1)');
+            }
+
+            startAdminWalking();
+
+            // Jump animation
+            function jumpAdminChibi() {
+                $chibiAdminIcon.removeClass('walking');
+                $chibiAdminIcon.addClass('jumping');
+                
+                var star = $('<i class="fa-solid fa-star text-warning position-absolute" style="top: -20px; left: 50%; transform: translateX(-50%); z-index: -1; animation: floatUp 1s ease-out forwards; opacity: 1;"></i>');
+                $chibiAdminIcon.append(star);
+
+                setTimeout(function() {
+                    $chibiAdminIcon.removeClass('jumping');
+                    if (!isAdminChatOpen) $chibiAdminIcon.addClass('walking');
+                    setTimeout(function() { star.remove(); }, 600);
+                }, 600); 
+            }
+
+            $chibiAdminIcon.click(function() {
+                jumpAdminChibi();
+                if ($adminChatBox.is(':hidden')) {
+                    $adminChatBox.css('display', 'flex');
+                    isAdminChatOpen = true;
+                    stopAdminWalking();
+                    $adminMiniBubble.css('opacity', '0');
+                } else {
+                    $adminChatBox.hide();
+                    isAdminChatOpen = false;
+                    startAdminWalking();
+                }
+            });
+
+            $closeAdminChat.click(function() {
+                $adminChatBox.hide();
+                isAdminChatOpen = false;
+                startAdminWalking();
+            });
+
+            // Random Speech Bubble
+            var adminDialogs = ["Báo cáo đi sếp?", "Doanh thu tăng trưởng tốt!", "Sếp ơi, xem báo cáo nha!", "Cần thống kê gì không sếp?", "Hôm nay bán chạy lắm sếp ạ!"];
+            setInterval(function() {
+                if (!isAdminChatOpen) {
+                    var randText = adminDialogs[Math.floor(Math.random() * adminDialogs.length)];
+                    $adminMiniBubble.text(randText);
+                    $adminMiniBubble.css('opacity', '1');
+                    
+                    setTimeout(function() {
+                        $adminMiniBubble.css('opacity', '0');
+                    }, 3000);
+                }
+            }, 15000); 
+
+            function appendAdminMessage(msg, isUser) {
+                var msgClass = isUser ? 'admin-msg-user' : 'admin-msg-bot';
+                
+                var formattedMsg = msg.replace(/\n/g, '<br>');
+                formattedMsg = formattedMsg.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                
+                var msgHtml = '<div class="admin-msg ' + msgClass + '">' + formattedMsg + '</div>';
+                
+                $(msgHtml).insertBefore($adminTyping);
+                $adminChatMessages.scrollTop($adminChatMessages[0].scrollHeight);
+            }
+
+            window.sendAdminQuickMsg = function(text) {
+                if (isAdminBotTyping) return;
+                processAdminMessage(text);
+            };
+
+            function processAdminMessage(text) {
+                if (!text || isAdminBotTyping) return;
+                
+                appendAdminMessage(text, true);
+                $adminChatInput.val('');
+                
+                isAdminBotTyping = true;
+                $adminTyping.show();
+                $adminChatMessages.scrollTop($adminChatMessages[0].scrollHeight);
+
+                $.ajax({
+                    url: '/Admin/AdminChatAI/SendMessage',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ message: text }),
+                    success: function(res) {
+                        $adminTyping.hide();
+                        isAdminBotTyping = false;
+                        
+                        jumpAdminChibi();
+
+                        if (res.success) {
+                            appendAdminMessage(res.botMessage, false);
+                        } else {
+                            appendAdminMessage("Xin lỗi sếp, em bị lỗi rùi: " + res.message, false);
+                        }
+                    },
+                    error: function() {
+                        $adminTyping.hide();
+                        isAdminBotTyping = false;
+                        appendAdminMessage("Xin lỗi sếp, hệ thống mạng đang chập chờn 🥺", false);
+                    }
+                });
+            }
+
+            $sendAdminMsg.click(function() {
+                processAdminMessage($adminChatInput.val().trim());
+            });
+
+            $adminChatInput.keypress(function(e) {
+                if (e.which == 13) {
+                    processAdminMessage($(this).val().trim());
+                }
+            });
+        });
     </script>
+
+    <!-- Chibi AI Admin Chat Container -->
+    <div class="chibi-admin-container" id="chibiAdminContainer">
+        <div style="position: relative;">
+            <div class="admin-mini-bubble" id="adminMiniBubble">Báo cáo sếp!</div>
+            <div class="chibi-admin-icon" id="chibiAdminIcon" title="Hỏi tớ về doanh thu nhé!">
+                <img src="~/AI_NPC/npc_adm1.png" alt="Admin AI">
+            </div>
+        </div>
+        <div class="admin-chat-box" id="adminChatBox">
+            <div class="admin-chat-header">
+                <h5><i class="fa-solid fa-chart-line me-2"></i>TRỢ LÝ AI</h5>
+                <span class="admin-close-chat" id="closeAdminChat"><i class="fa-solid fa-xmark"></i></span>
+            </div>
+            <div class="admin-chat-messages" id="adminChatMessages">
+                <div class="admin-msg admin-msg-bot">Kính chào sếp! 📊<br>Sếp cần báo cáo thống kê hay doanh thu gì hôm nay ạ?</div>
+                <div class="admin-typing-indicator" id="adminTyping">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+            <div class="admin-chat-suggestions">
+                <button class="admin-suggestion-btn" onclick="sendAdminQuickMsg('Doanh thu hôm nay bao nhiêu?')">Doanh thu hôm nay</button>
+                <button class="admin-suggestion-btn" onclick="sendAdminQuickMsg('Ai mua nhiều nhất?')">Khách VIP</button>
+                <button class="admin-suggestion-btn" onclick="sendAdminQuickMsg('Bánh nào bán chạy nhất?')">Bánh bán chạy</button>
+                <button class="admin-suggestion-btn" onclick="sendAdminQuickMsg('Doanh thu năm nay')">Doanh thu năm</button>
+            </div>
+            <div class="admin-chat-input-area">
+                <input type="text" id="adminChatInput" class="admin-chat-input" placeholder="Hỏi tớ đi sếp..." autocomplete="off">
+                <button class="admin-send-btn" id="sendAdminMsg"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

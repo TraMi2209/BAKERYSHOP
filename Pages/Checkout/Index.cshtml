@@ -1,0 +1,71 @@
+@page
+@model WebBanDoNgotV3.Pages.Checkout.IndexModel
+@{
+    ViewData["Title"] = "Thanh toán đơn hàng";
+}
+
+<div class="container py-5 mb-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-danger" style="font-family: 'Pacifico', cursive;">Hoàn tất đơn hàng</h2>
+        <p class="text-muted">Vui lòng kiểm tra lại thông tin giao hàng</p>
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger shadow-sm rounded-3 mt-3">
+                <i class="fa-solid fa-circle-exclamation me-2"></i> @TempData["Error"]
+            </div>
+        }
+    </div>
+
+    <form method="post" id="checkoutForm">
+        <div class="row g-5">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4 border-bottom pb-3">Thông tin nhận hàng</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" name="HoTenNguoiNhan" class="form-control" value="@Model.UserInfo?.HoTen" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Số điện thoại <span class="text-danger">*</span></label>
+                            <input type="text" name="SdtnguoiNhan" class="form-control" value="@Model.UserInfo?.Sdt" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                            <textarea name="DiaChiNhan" class="form-control" rows="3" required>@Model.UserInfo?.DiaChi</textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Ghi chú (Tùy chọn)</label>
+                            <textarea name="GhiChu" class="form-control" rows="2" placeholder="Ví dụ: Giao giờ hành chính..."></textarea>
+                        </div>
+
+                        <h5 class="fw-bold mb-3 border-bottom pb-3 mt-5">Phương thức thanh toán</h5>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="PhuongThucTt" id="paymentCOD" value="COD" checked>
+                            <label class="form-check-label fw-bold" for="paymentCOD">
+                                <i class="fa-solid fa-money-bill-wave text-success me-2"></i> Thanh toán khi nhận hàng (COD)
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="PhuongThucTt" id="paymentBank" value="Chuyển khoản">
+                            <label class="form-check-label fw-bold text-primary" for="paymentBank">
+                                <i class="fa-solid fa-qrcode me-2"></i> Chuyển khoản ngân hàng (Quét mã QR tự động)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm bg-light rounded-3 sticky-top" style="top: 100px;">
+                    <component type="typeof(WebBanDoNgotV3.Components.CheckoutDynamic)" render-mode="ServerPrerendered" />
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

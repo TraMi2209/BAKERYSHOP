@@ -19,189 +19,269 @@ build_property.TargetFrameworkIdentifier = .NETCoreApp
 build_property.TargetFrameworkVersion = v10.0
 build_property.RootNamespace = WebBanDoNgotV3
 build_property.RootNamespace = WebBanDoNgotV3
-build_property.ProjectDir = D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3\
+build_property.ProjectDir = C:\Users\admin\Downloads\WebBanDoNgotV3\WebBanDoNgotV3\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 9.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = D:\DoAnLTW\WebBanDoNgotV3\WebBanDoNgotV3
+build_property.MSBuildProjectDirectory = C:\Users\admin\Downloads\WebBanDoNgotV3\WebBanDoNgotV3
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/HoaDons/Details.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Components/AddToCartBtn.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBZGRUb0NhcnRCdG4ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Components/Cart.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xDYXJ0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Components/CartBadge.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xDYXJ0QmFkZ2UucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Components/CheckoutDynamic.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xDaGVja291dER5bmFtaWMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Components/PaymentStatusChecker.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYXltZW50U3RhdHVzQ2hlY2tlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Components/ProductList.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQcm9kdWN0TGlzdC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Components/StarRating.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTdGFyUmF0aW5nLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Components/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xfSW1wb3J0cy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Pages/SanPhams/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cUGFnZXNcU2FuUGhhbXNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Pages/SanPhams/Delete.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cUGFnZXNcU2FuUGhhbXNcRGVsZXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Pages/SanPhams/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cUGFnZXNcU2FuUGhhbXNcRWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Pages/SanPhams/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cUGFnZXNcU2FuUGhhbXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Pages/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cUGFnZXNcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Pages/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cUGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/DanhGias/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcRGFuaEdpYXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/HoaDons/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcSG9hRG9uc1xEZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/HoaDons/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/HoaDons/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcSG9hRG9uc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/Home/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/KhuyenMais/Create.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/KhuyenMais/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcS2h1eWVuTWFpc1xDcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/KhuyenMais/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/KhuyenMais/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcS2h1eWVuTWFpc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/LoaiSps/Create.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/LoaiSps/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcTG9haVNwc1xDcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/LoaiSps/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/LoaiSps/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcTG9haVNwc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/MiniGameManager/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/MiniGameManager/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcTWluaUdhbWVNYW5hZ2VyXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/MiniGameManager/ManageSpins.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/MiniGameManager/ManageSpins.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcTWluaUdhbWVNYW5hZ2VyXE1hbmFnZVNwaW5zLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/NguoiDungs/Edit.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/NguoiDungs/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcTmd1b2lEdW5nc1xFZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/NguoiDungs/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/NguoiDungs/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcTmd1b2lEdW5nc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/NhaCungCaps/Create.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/NhaCungCaps/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcTmhhQ3VuZ0NhcHNcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/NhaCungCaps/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/NhaCungCaps/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcTmhhQ3VuZ0NhcHNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/PhieuNhaps/Create.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/PhieuNhaps/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcUGhpZXVOaGFwc1xDcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/PhieuNhaps/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/PhieuNhaps/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcUGhpZXVOaGFwc1xEZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/PhieuNhaps/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcUGhpZXVOaGFwc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/SanPhams/Create.cshtml]
-build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcU2FuUGhhbXNcQ3JlYXRlLmNzaHRtbA==
-build_metadata.AdditionalFiles.CssScope = 
-
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/SanPhams/Edit.cshtml]
-build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcU2FuUGhhbXNcRWRpdC5jc2h0bWw=
-build_metadata.AdditionalFiles.CssScope = 
-
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/SanPhams/Index.cshtml]
-build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcU2FuUGhhbXNcSW5kZXguY3NodG1s
-build_metadata.AdditionalFiles.CssScope = 
-
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcU2hhcmVkXF9MYXlvdXRBZG1pbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/ThuongHieus/Create.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/ThuongHieus/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcVGh1b25nSGlldXNcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/ThuongHieus/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/ThuongHieus/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcVGh1b25nSGlldXNcRWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/ThuongHieus/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcVGh1b25nSGlldXNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/_ViewImports.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/_ViewStart.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Areas/Admin/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcQWRtaW5cVmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/AccessDenied.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Pages/Account/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjb3VudFxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Pages/Account/Register.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjb3VudFxSZWdpc3Rlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Pages/Checkout/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2hlY2tvdXRcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Pages/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Pages/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/AccessDenied.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxBY2Nlc3NEZW5pZWQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/EditProfile.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/EditProfile.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxFZGl0UHJvZmlsZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/ForgotPassword.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/ForgotPassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxGb3Jnb3RQYXNzd29yZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/Login.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
-build_metadata.AdditionalFiles.CssScope = 
-
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/OrderDetails.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/OrderDetails.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxPcmRlckRldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/OrderHistory.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/OrderHistory.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxPcmRlckhpc3RvcnkuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/Register.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZWdpc3Rlci5jc2h0bWw=
-build_metadata.AdditionalFiles.CssScope = 
-
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/ResetPassword.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Account/ResetPassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZXNldFBhc3N3b3JkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/GioHang/Checkout.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR2lvSGFuZ1xDaGVja291dC5jc2h0bWw=
-build_metadata.AdditionalFiles.CssScope = 
-
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/GioHang/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/GioHang/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR2lvSGFuZ1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/GioHang/Success.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/GioHang/Success.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR2lvSGFuZ1xTdWNjZXNzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Home/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Home/Privacy.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/MiniGame/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/MiniGame/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWluaUdhbWVcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/SanPhams/Details.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/SanPhams/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2FuUGhhbXNcRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/SanPhams/Index.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/SanPhams/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2FuUGhhbXNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Shared/Error.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Shared/Components/BestSellers/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcQmVzdFNlbGxlcnNcRGVmYXVsdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Shared/Components/CategoryList/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcQ2F0ZWdvcnlMaXN0XERlZmF1bHQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Shared/Components/FeaturedProducts/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcRmVhdHVyZWRQcm9kdWN0c1xEZWZhdWx0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Shared/Components/PromoBanner/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcUHJvbW9CYW5uZXJcRGVmYXVsdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Shared/_ValidationScriptsPartial.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/_ViewImports.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/_ViewStart.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/DoAnLTW/WebBanDoNgotV3/WebBanDoNgotV3/Views/Shared/_Layout.cshtml]
+[C:/Users/admin/Downloads/WebBanDoNgotV3/WebBanDoNgotV3/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-9d5rwdm02r
