@@ -44,15 +44,27 @@ Hệ thống bao gồm các chức năng đáp ứng đầy đủ quy trình ngh
   * Quản lý Giỏ hàng (Thêm, sửa, xóa sản phẩm).
   <img width="1907" height="905" alt="image" src="https://github.com/user-attachments/assets/df20edbb-3cb0-4626-ac43-4cef3e6a68e3" />
   * Đặt hàng và Thanh toán đa kênh (Thanh toán khi nhận hàng - COD, Chuyển khoản QR/Webhook qua SePay, Cổng thanh toán VNPay).
+  <img width="1916" height="908" alt="image" src="https://github.com/user-attachments/assets/2a976e32-7a13-4a4b-b903-b7c5ada26a98" />
   * Đánh giá và bình luận sản phẩm sau khi mua.
+  <img width="1916" height="917" alt="image" src="https://github.com/user-attachments/assets/49ae0f04-0c01-468c-b8cb-839b66be6878" />
  **Tiện ích mở rộng:** 
-  * Trợ lý ảo **Gemini AI** hỗ trợ tư vấn chọn bánh 24/7.
+  * Trợ lý ảo
+  **Gemini AI** hỗ trợ tư vấn chọn bánh 24/7.
   * Tham gia Mini game (Vòng quay may mắn) để nhận mã giảm giá.
   * Gửi liên hệ, phản hồi hoặc yêu cầu đặt bánh theo thiết kế riêng.
 
 ### ⚙️ Dành cho Quản trị viên & Nhân viên (Admin/Staff)
-* **Quản lý Bán hàng:** Xem danh sách đơn hàng, Cập nhật trạng thái vòng đời đơn hàng (áp dụng State Pattern).
-* **Quản lý Danh mục:** Thêm, Sửa, Xóa thông tin Sản phẩm, Loại bánh, Thương hiệu (hình ảnh lưu trữ an toàn trên Cloudinary).
-* **Quản lý Kho & Đối tác:** Lập Phiếu nhập hàng, Quản lý danh sách Nhà cung cấp.
-* **Marketing & Khách hàng:** Quản lý mã Khuyến mãi, Kiểm duyệt Đánh giá, Quản lý Minigame, Xem thông tin và trạng thái tài khoản Khách hàng.
-* **Báo cáo & Phân tích:** Bảng điều khiển (Dashboard) thống kê doanh thu trực quan, giúp chủ cửa hàng ra quyết định kinh doanh.
+**Quản lý Bán hàng:
+   ** Xem danh sách đơn hàng, Cập nhật trạng thái vòng đời đơn hàng (áp dụng State Pattern).
+   <img width="1917" height="908" alt="image" src="https://github.com/user-attachments/assets/522dbb6d-cb41-4511-94f1-19c70ed1a33f" />
+**Quản lý Danh mục:
+  ** Thêm, Sửa, Xóa thông tin Sản phẩm, Loại bánh, Thương hiệu (hình ảnh lưu trữ an toàn trên Cloudinary).
+  <img width="1916" height="911" alt="image" src="https://github.com/user-attachments/assets/2f257808-72da-48e8-a862-36a3f7c85f69" />
+**Quản lý Kho & Đối tác:
+  ** Lập Phiếu nhập hàng, Quản lý danh sách Nhà cung cấp.
+  <img width="1912" height="908" alt="image" src="https://github.com/user-attachments/assets/3c213213-57c6-4aaa-acdf-b00a59abf036" />
+**Marketing & Khách hàng:
+  ** Quản lý mã Khuyến mãi, Kiểm duyệt Đánh giá, Quản lý Minigame, Xem thông tin và trạng thái tài khoản Khách hàng.
+  <img width="1912" height="907" alt="image" src="https://github.com/user-attachments/assets/bad48b3c-f9a7-4fb8-80a1-07da1e5278a9" />
+**Báo cáo & Phân tích:
+  ** Bảng điều khiển (Dashboard) thống kê doanh thu trực quan, giúp chủ cửa hàng ra quyết định kinh doanh.
