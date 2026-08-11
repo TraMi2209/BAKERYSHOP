@@ -36,26 +36,23 @@ Giao diện được thiết kế mang tính thẩm mỹ cao, thân thiện vớ
 Hệ thống bao gồm các chức năng đáp ứng đầy đủ quy trình nghiệp vụ của một cửa hàng bánh ngọt:
 
 ### 🛒 Dành cho Khách hàng
-* **Xác thực & Bảo mật:** Đăng ký, Đăng nhập, Đăng xuất, Quản lý hồ sơ cá nhân.
-<img width="940" height="436" alt="image" src="https://github.com/user-attachments/assets/d67d8e43-6020-41b7-8cb8-03e405a2763b" />
-* **Khám phá sản phẩm:** Xem danh sách, lọc và tìm kiếm bánh theo tên hoặc danh mục.
-<img width="940" height="463" alt="image" src="https://github.com/user-attachments/assets/b93c7175-47ae-4acf-a0e8-f7836465814c" />
-* **Tương tác & Mua sắm:** 
+**Xác thực & Bảo mật:** Đăng ký, Đăng nhập, Đăng xuất, Quản lý hồ sơ cá nhân.
+<img width="1917" height="910" alt="image" src="https://github.com/user-attachments/assets/28f881bb-1c92-4856-89bf-2f29c6f9edca" />
+**Khám phá sản phẩm:** Xem danh sách, lọc và tìm kiếm bánh theo tên hoặc danh mục.
+<img width="1907" height="912" alt="image" src="https://github.com/user-attachments/assets/728b6377-f363-405a-a7b6-215ffa181d66" />
+**Tương tác & Mua sắm:** 
   * Quản lý Giỏ hàng (Thêm, sửa, xóa sản phẩm).
-  <img width="939" height="435" alt="image" src="https://github.com/user-attachments/assets/5fb3050e-8b66-46b1-bbbf-d7bf228df139" />
+  <img width="1907" height="905" alt="image" src="https://github.com/user-attachments/assets/df20edbb-3cb0-4626-ac43-4cef3e6a68e3" />
   * Đặt hàng và Thanh toán đa kênh (Thanh toán khi nhận hàng - COD, Chuyển khoản QR/Webhook qua SePay, Cổng thanh toán VNPay).
   * Đánh giá và bình luận sản phẩm sau khi mua.
-* **Tiện ích mở rộng:** 
+ **Tiện ích mở rộng:** 
   * Trợ lý ảo **Gemini AI** hỗ trợ tư vấn chọn bánh 24/7.
   * Tham gia Mini game (Vòng quay may mắn) để nhận mã giảm giá.
   * Gửi liên hệ, phản hồi hoặc yêu cầu đặt bánh theo thiết kế riêng.
 
 ### ⚙️ Dành cho Quản trị viên & Nhân viên (Admin/Staff)
 * **Quản lý Bán hàng:** Xem danh sách đơn hàng, Cập nhật trạng thái vòng đời đơn hàng (áp dụng State Pattern).
-<img width="940" height="529" alt="image" src="https://github.com/user-attachments/assets/7b70851a-721d-47e6-8090-a8513ac36e46" />
 * **Quản lý Danh mục:** Thêm, Sửa, Xóa thông tin Sản phẩm, Loại bánh, Thương hiệu (hình ảnh lưu trữ an toàn trên Cloudinary).
-<img width="940" height="529" alt="image" src="https://github.com/user-attachments/assets/93c27cec-2198-45a2-ac81-6e421029678e" />
 * **Quản lý Kho & Đối tác:** Lập Phiếu nhập hàng, Quản lý danh sách Nhà cung cấp.
-<img width="940" height="529" alt="image" src="https://github.com/user-attachments/assets/4ce0c0fc-21dc-4871-a94f-c862e49cdf68" />
 * **Marketing & Khách hàng:** Quản lý mã Khuyến mãi, Kiểm duyệt Đánh giá, Quản lý Minigame, Xem thông tin và trạng thái tài khoản Khách hàng.
 * **Báo cáo & Phân tích:** Bảng điều khiển (Dashboard) thống kê doanh thu trực quan, giúp chủ cửa hàng ra quyết định kinh doanh.
